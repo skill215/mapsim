@@ -1,0 +1,35 @@
+{
+  "schema": "mapsim.images.v1",
+  "platform": "linux/amd64",
+  "imageVersion": "0.1.0-r1",
+  "program": "v0.1.0",
+  "registry": "docker.io/skill215/mapsim",
+  "images": [
+    {
+      "tag": "mapsim:0.1.0-r1-memory",
+      "dockerId": "sha256:157e16a67b7ea80a349f2d2eb8b7561f32bc85c6297918c163c46d8c8abe844c",
+      "recordSha256": "7173f7f5c90da1685c61607015e4900aefccf2bd0176d85d032d7f02c0dbfc23",
+      "archiveSha256": "5b6e38ab41918c71b8552ccfa64a0e8a79b2943a1db2ad94d1976980d01a0455",
+      "qualification": "memory",
+      "repositoryTag": "docker.io/skill215/mapsim:0.1.0-r1-memory",
+      "registryDigest": "sha256:157e16a67b7ea80a349f2d2eb8b7561f32bc85c6297918c163c46d8c8abe844c"
+    },
+    {
+      "tag": "mapsim:0.1.0-r1-sigtran",
+      "dockerId": "sha256:45efd210240b25d95f7a75553c398f6842ff293cb2575acb7c9ce1a39224d668",
+      "recordSha256": "3f114b639c4c821a143022da841b400d73f1897cc825bd22488199595b273be4",
+      "archiveSha256": "134c314d68d53cd0a4944c9de51894653dc2a41ec611cd45d4b7797094da559d",
+      "qualification": "tcg-loop-and-pair",
+      "runtimeIncluded": false,
+      "repositoryTag": "docker.io/skill215/mapsim:0.1.0-r1-sigtran",
+      "registryDigest": "sha256:45efd210240b25d95f7a75553c398f6842ff293cb2575acb7c9ce1a39224d668"
+    }
+  ],
+  "guest": {
+    "version": "1.0.0",
+    "archiveSha256": "3bdfc68d7939b5efdc8814836ead689ce5a2d34e33ea468f3d6524377fe65e44",
+    "runtimeManifest": "39b9bb58cc6a1a54340fe1c668ace9341c2e0a74d1f13df0f3b79a2c476373f4",
+    "runtimeKitSha256": "6d09d26ca58b6edbb27020570d139858c1e1ffa16838d7120e8c90c7cf5f6e15",
+    "runtimeIncluded": false
+  }
+}

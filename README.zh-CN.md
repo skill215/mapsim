@@ -12,11 +12,13 @@ SPDX-AI-Date: 2026-12-25
 
 **用可编程 MAP 对端验证路由查询、短信投递和消息等待**
 
-[English](README.md) · [下载 v0.1.0](https://github.com/skill215/mapsim/releases/tag/v0.1.0) · [REST 接口](docs/rest-api.md) · [配置示例](examples) · [测试说明](docs/validation.md)
+[English](README.md) · [下载 v0.1.0](https://github.com/skill215/mapsim/releases/tag/v0.1.0) · [REST 接口](docs/rest-api.md) · [配置示例](examples) · [测试说明](docs/validation.md) · [Docker 与离线 Guest](packaging/d1/README.zh-CN.md)
 
 </div>
 
 在一台机器上启动合成的 HLR、MSC、VLR 或短信网关。用规则控制对端返回成功、错误、延迟或静默，再通过操作号和事件游标检查每一次调用。默认使用 Memory，无需外部信令连接。
+
+[Docker Hub](https://hub.docker.com/r/skill215/mapsim/tags) · Linux amd64 · `0.1.0-r1-memory` 与 `0.1.0-r1-sigtran`。SIGTRAN 镜像可导出准备工具，使用摘要固定的只读运行时启动独立内核。[安装步骤与校验值](packaging/d1/README.zh-CN.md)
 
 ## 安装与自检
 

@@ -1,0 +1,13 @@
+{
+  "version": "v0.1.0",
+  "revision": "4a878c3a524f006850ccd5a779735f1410f7c62d",
+  "mapkit": "v0.4.0",
+  "contract": "mapsim.ta.v1",
+  "platform": "linux-amd64",
+  "imageVersion": "0.1.0-r1",
+  "guestVersion": "1.0.0",
+  "source": "https://github.com/skill215/mapsim/releases/tag/v0.1.0",
+  "archive": "2976dc5427baacccb999093b99aca1876a2da8f242eacfe2b769d81415d2d356",
+  "releaseManifest": "752b0be83daabe3b0baf71162429558b71c6aaee027791c5a93a8a80ca38d274",
+  "checksums": "012bad6ace78ffd62bf44fd5dc03f6748bc78c1cad315f6c2b9e4c9bd9266d47"
+}

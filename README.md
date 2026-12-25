@@ -17,7 +17,7 @@ SPDX-AI-Date: 2026-12-25
 [![mapkit](https://img.shields.io/badge/mapkit-v0.4.0-365574)](https://github.com/skill215/mapkit/releases/tag/v0.4.0)
 [![License](https://img.shields.io/badge/license-Apache--2.0-694b97)](LICENSE)
 
-[中文](README.zh-CN.md) · [Install](#install) · [Coverage](#coverage) · [Architecture](#architecture) · [Workflows](#workflows) · [REST reference](docs/rest-api.md)
+[中文](README.zh-CN.md) · [Install](#install) · [Coverage](#coverage) · [Architecture](#architecture) · [Workflows](#workflows) · [REST reference](docs/rest-api.md) · [Docker and offline Guest](packaging/d1/README.md)
 
 </div>
 
@@ -30,6 +30,8 @@ through a single operation ID and a cursor-based event stream.
 | Try a routing query | [Local Memory walkthrough](#1--ask-the-hlr-for-a-route) |
 | Automate a repeatable scenario | [Discovery, role checks and recovery](docs/rest-api.md#offline-ta-contract) |
 | Test a signaling peer | [Isolated Linux guest](docs/sigtran-lab.md) · [IPSP bindings](docs/ipsp.md) |
+
+[Docker Hub](https://hub.docker.com/r/skill215/mapsim/tags) · Linux amd64 · `0.1.0-r1-memory` and `0.1.0-r1-sigtran`. The SIGTRAN image exports a runtime preparation kit and boots a dedicated kernel using a verified read-only runtime. See [installation and checksums](packaging/d1/README.md).
 
 ## Install
 

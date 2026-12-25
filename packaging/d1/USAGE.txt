@@ -1,0 +1,29 @@
+mapsim SIGTRAN / Linux amd64
+===========================
+
+This image contains the supervisor, official guest executable, a bootable
+userspace core and the exact runtime lock. Ubuntu binaries stay local.
+Use a staging host with Python 3.14, curl, dpkg-deb and readelf.
+No system installation, host SCTP, TAP, host networking, root or KVM.
+Verify the tool archive from the approved image before executing it.
+
+  python3 -B fetch.py debs
+  python3 -B runtime.py debs runtime
+
+Only fetch.py requires a connected staging host. It verifies the pinned
+Ubuntu package hashes and reuses already verified files. For offline use
+transfer the complete runtime directory unchanged. The supervisor verifies
+runtime.json and every file, including the dynamic loader and firmware.
+Use the exact runtime with the matching image. Ignore no failed checks.
+
+  docker run --rm --network none --read-only --cap-drop ALL \
+    --security-opt=no-new-privileges --pids-limit 128 --cpus 2 --memory 3g \
+    --tmpfs /tmp:rw,noexec,nosuid,nodev,size=96m,mode=1777 \
+    --mount type=bind,src="$PWD/runtime",dst=/opt/mapsim/runtime,readonly \
+    skill215/mapsim:0.1.0-r1-sigtran smoke
+
+Replace smoke with pair for a synthetic exchange between two separate kernels.
+Use serve for a monitored single VM. Standard output carries JSON events.
+Use docker stop -t 20 to drain. Do not redistribute local runtime binaries
+without first satisfying their individual copyright and corresponding-source
+requirements. For the public wrapper see LICENSE and the bundled notices.

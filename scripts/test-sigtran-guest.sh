@@ -20,6 +20,9 @@ root=$work/root
 mkdir -p "$root"/{bin,proc,dev,tmp,sys,examples,internal/sim}
 cp "$BUSYBOX" "$root/bin/busybox"
 cp "$SCTP_MODULE" "$root/sctp.ko"
+if [[ -n "${SCTP_DEPS:-}" ]]; then
+  cp "$SCTP_DEPS"/{udp_tunnel,ip6_udp_tunnel}.ko "$root/"
+fi
 cp examples/{sigtran-gmsc,sigtran-hlr,hlr-rules,sri-sm}.json "$root/examples/"
 cp examples/ipsp-hlr-cs.json "$root/examples/"
 cp examples/{ipsp-mt,mt-profile,msc-rules}.json "$root/examples/"
@@ -50,6 +53,10 @@ mount -t sysfs sysfs /sys
 grep -qw 'mapsim.sctp_lab=1' /proc/cmdline
 test "$(ls /sys/class/net)" = lo
 uname -r
+if test -f /udp_tunnel.ko; then
+  insmod /udp_tunnel.ko
+  insmod /ip6_udp_tunnel.ko
+fi
 insmod /sctp.ko
 test -r /proc/net/sctp/assocs
 ip link set lo up
@@ -66,12 +73,17 @@ fi
 poweroff -f
 INIT
 chmod +x "$root/init"
-(cd "$root" && find . -print0 | cpio --null -o -H newc --quiet) > "$work/lab.img"
+(cd "$root" && find . -print0 | "${CPIO:-cpio}" --null -o -H newc --quiet) > "$work/lab.img"
 firmware=()
 if [[ -n "${QEMU_SHARE:-}" ]]; then
   firmware=(-L "$QEMU_SHARE/qemu" -bios "$QEMU_SHARE/seabios/bios-256k.bin")
 fi
-timeout 660 qemu-system-x86_64 "${firmware[@]}" -accel tcg -cpu max -smp 2 -m 1536 \
+qemu=(qemu-system-x86_64)
+if [[ -n "${TCG_RUNTIME:-}" ]]; then
+  qemu=("$TCG_RUNTIME/lib/ld-linux-x86-64.so.2" --inhibit-cache --library-path "$TCG_RUNTIME/lib" "$TCG_RUNTIME/qemu")
+  firmware=(-L "$TCG_RUNTIME/firmware" -bios "$TCG_RUNTIME/bios")
+fi
+timeout 660 "${qemu[@]}" "${firmware[@]}" -accel tcg -cpu max -smp 2 -m 1536 \
   -no-reboot -nodefaults -nic none -display none -serial stdio \
   -kernel "$KERNEL" -initrd "$work/lab.img" \
   -append 'console=ttyS0 loglevel=3 panic=-1 random.trust_cpu=on mapsim.sctp_lab=1' \
