@@ -1,0 +1,113 @@
+{
+  "alias": "lab-a",
+  "localNode": "station-a",
+  "role": "ipsp",
+  "mode": "listen",
+  "local": "127.0.0.1:2906",
+  "remote": "127.0.0.1:0",
+  "setupTimeoutMs": 30000,
+  "aspUp": "local",
+  "aspActive": "local",
+  "dataProfile": "hlr-cs",
+  "activationRC": 0,
+  "inboundData": {
+    "na": 8
+  },
+  "outboundData": {
+    "rc": 0,
+    "na": 8
+  },
+  "bindings": [
+    {
+      "id": "query",
+      "role": "smsc",
+      "localService": "gmsc-a",
+      "remotePeer": "hlr-a",
+      "sriPolicy": "legacy",
+      "limit": 8,
+      "inbound": {
+        "opc": 22,
+        "dpc": 11,
+        "ni": 2,
+        "called": {"ssn": 8, "routeOnGT": true, "globalTitle": {"Digits": "99900002", "NumberingPlan": 1, "NatureOfAddress": 4, "TranslationType": 0}},
+        "calling": {"ssn": 7, "routeOnGT": true, "globalTitle": {"Digits": "99900006", "NumberingPlan": 1, "NatureOfAddress": 4, "TranslationType": 0}}
+      },
+      "outbound": {
+        "opc": 11,
+        "dpc": 22,
+        "ni": 2,
+        "called": {"ssn": 7, "routeOnGT": true, "globalTitle": {"Digits": "99900006", "NumberingPlan": 1, "NatureOfAddress": 4, "TranslationType": 0}},
+        "calling": {"ssn": 8, "routeOnGT": true, "globalTitle": {"Digits": "99900002", "NumberingPlan": 1, "NatureOfAddress": 4, "TranslationType": 0}}
+      }
+    },
+    {
+      "id": "lookup",
+      "role": "hlr",
+      "localService": "hlr-a",
+      "remotePeer": "gmsc-a",
+      "sriPolicy": "legacy",
+      "limit": 8,
+      "sriRequestProfile": "gateway-deliver",
+      "inbound": {
+        "opc": 22,
+        "dpc": 11,
+        "ni": 2,
+        "called": {"ssn": 6, "routeOnGT": true, "globalTitle": {"Digits": "99900001234", "NumberingPlan": 1, "NatureOfAddress": 4, "TranslationType": 0}},
+        "calling": {"ssn": 8, "routeOnGT": true, "globalTitle": {"Digits": "99900006", "NumberingPlan": 1, "NatureOfAddress": 4, "TranslationType": 0}}
+      },
+      "outbound": {
+        "opc": 11,
+        "dpc": 22,
+        "ni": 2,
+        "called": {"ssn": 8, "routeOnGT": true, "globalTitle": {"Digits": "99900006", "NumberingPlan": 1, "NatureOfAddress": 4, "TranslationType": 0}},
+        "calling": {"ssn": 6, "routeOnGT": true, "globalTitle": {"Digits": "99900001234", "NumberingPlan": 1, "NatureOfAddress": 4, "TranslationType": 0}}
+      }
+    },
+    {
+      "id": "transfer",
+      "role": "smsc",
+      "localService": "gmsc-a",
+      "remotePeer": "virtual-a",
+      "sriPolicy": "legacy",
+      "limit": 8,
+      "originateMT": true,
+      "inbound": {
+        "opc": 22,
+        "dpc": 11,
+        "ni": 2,
+        "called": {"ssn": 8, "routeOnGT": true, "globalTitle": {"Digits": "99900007", "NumberingPlan": 1, "NatureOfAddress": 4, "TranslationType": 0}},
+        "calling": {"ssn": 7, "routeOnGT": true, "globalTitle": {"Digits": "99900006", "NumberingPlan": 1, "NatureOfAddress": 4, "TranslationType": 0}}
+      },
+      "outbound": {
+        "opc": 11,
+        "dpc": 22,
+        "ni": 2,
+        "called": {"ssn": 7, "routeOnGT": true, "globalTitle": {"Digits": "99900006", "NumberingPlan": 1, "NatureOfAddress": 4, "TranslationType": 0}},
+        "calling": {"ssn": 8, "routeOnGT": true, "globalTitle": {"Digits": "99900007", "NumberingPlan": 1, "NatureOfAddress": 4, "TranslationType": 0}}
+      }
+    },
+    {
+      "id": "serving",
+      "role": "msc",
+      "localService": "msc-a",
+      "remotePeer": "relay-a",
+      "sriPolicy": "legacy",
+      "limit": 8,
+      "receiveMT": true,
+      "inbound": {
+        "opc": 22,
+        "dpc": 11,
+        "ni": 2,
+        "called": {"ssn": 8, "routeOnGT": true, "globalTitle": {"Digits": "99900003", "NumberingPlan": 1, "NatureOfAddress": 4, "TranslationType": 0}},
+        "calling": {"ssn": 8, "routeOnGT": true, "globalTitle": {"Digits": "99900008", "NumberingPlan": 1, "NatureOfAddress": 4, "TranslationType": 0}}
+      },
+      "outbound": {
+        "opc": 11,
+        "dpc": 22,
+        "ni": 2,
+        "called": {"ssn": 8, "routeOnGT": true, "globalTitle": {"Digits": "99900008", "NumberingPlan": 1, "NatureOfAddress": 4, "TranslationType": 0}},
+        "calling": {"ssn": 8, "routeOnGT": true, "globalTitle": {"Digits": "99900003", "NumberingPlan": 1, "NatureOfAddress": 4, "TranslationType": 0}}
+      }
+    }
+  ]
+}

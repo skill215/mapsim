@@ -1,0 +1,14 @@
+{
+  "rules": [
+    {
+      "id": "deliver",
+      "match": {
+        "procedure": "mt-forward-sm",
+        "subscriber": "sub-a"
+      },
+      "action": {
+        "kind": "result"
+      }
+    }
+  ]
+}

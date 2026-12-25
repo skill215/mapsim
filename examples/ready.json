@@ -1,0 +1,10 @@
+{
+  "correlationId": "case-01",
+  "source": "vlr-a",
+  "target": "hlr-a",
+  "procedure": "ready-for-sm",
+  "subscriber": "sub-a",
+  "timeoutMs": 3000,
+  "bindingId": "availability",
+  "alertReason": "ms-Present"
+}

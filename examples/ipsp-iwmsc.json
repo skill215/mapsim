@@ -1,0 +1,131 @@
+{
+  "alias": "lab-a",
+  "localNode": "smsc-host",
+  "role": "ipsp",
+  "mode": "listen",
+  "local": "127.0.0.1:2906",
+  "remote": "127.0.0.1:0",
+  "setupTimeoutMs": 30000,
+  "aspUp": "local",
+  "aspActive": "local",
+  "dataProfile": "smsc",
+  "activationRC": 0,
+  "inboundData": {
+    "na": 8
+  },
+  "outboundData": {
+    "na": 8
+  },
+  "bindings": [
+    {
+      "id": "cs-in",
+      "role": "iwmsc",
+      "localService": "smsc-a",
+      "remotePeer": "msc-a",
+      "sriPolicy": "legacy",
+      "limit": 8,
+      "receiveMO": true,
+      "inbound": {
+        "opc": 22,
+        "dpc": 11,
+        "ni": 2,
+        "called": {
+          "ssn": 8,
+          "routeOnGT": true,
+          "globalTitle": {
+            "Digits": "99910000",
+            "NumberingPlan": 1,
+            "NatureOfAddress": 4
+          }
+        },
+        "calling": {
+          "ssn": 8,
+          "routeOnGT": true,
+          "globalTitle": {
+            "Digits": "999100013",
+            "NumberingPlan": 1,
+            "NatureOfAddress": 4
+          }
+        }
+      },
+      "outbound": {
+        "opc": 11,
+        "dpc": 22,
+        "ni": 2,
+        "called": {
+          "ssn": 8,
+          "routeOnGT": true,
+          "globalTitle": {
+            "Digits": "99900003",
+            "NumberingPlan": 1,
+            "NatureOfAddress": 4
+          }
+        },
+        "calling": {
+          "ssn": 8,
+          "routeOnGT": true,
+          "globalTitle": {
+            "Digits": "99910000",
+            "NumberingPlan": 1,
+            "NatureOfAddress": 4
+          }
+        }
+      }
+    },
+    {
+      "id": "gw-in",
+      "role": "iwmsc",
+      "localService": "smsc-a",
+      "remotePeer": "ims-a",
+      "sriPolicy": "legacy",
+      "limit": 8,
+      "receiveMO": true,
+      "inbound": {
+        "opc": 22,
+        "dpc": 11,
+        "ni": 2,
+        "called": {
+          "ssn": 8,
+          "routeOnGT": true,
+          "globalTitle": {
+            "Digits": "99910000",
+            "NumberingPlan": 1,
+            "NatureOfAddress": 4
+          }
+        },
+        "calling": {
+          "ssn": 8,
+          "routeOnGT": true,
+          "globalTitle": {
+            "Digits": "999100015",
+            "NumberingPlan": 1,
+            "NatureOfAddress": 4
+          }
+        }
+      },
+      "outbound": {
+        "opc": 11,
+        "dpc": 22,
+        "ni": 2,
+        "called": {
+          "ssn": 8,
+          "routeOnGT": true,
+          "globalTitle": {
+            "Digits": "99900004",
+            "NumberingPlan": 1,
+            "NatureOfAddress": 4
+          }
+        },
+        "calling": {
+          "ssn": 8,
+          "routeOnGT": true,
+          "globalTitle": {
+            "Digits": "99910000",
+            "NumberingPlan": 1,
+            "NatureOfAddress": 4
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "correlationId": "case-01",
+  "source": "hlr-a",
+  "target": "smsc-a",
+  "procedure": "alert-sc",
+  "subscriber": "sub-a",
+  "timeoutMs": 3000,
+  "bindingId": "home"
+}

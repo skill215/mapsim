@@ -1,0 +1,29 @@
+{
+  "rules": [
+    {
+      "id": "gateway-omitted",
+      "match": {
+        "procedure": "mo-forward-sm",
+        "subscriber": "sub-a",
+        "message": "submit-a",
+        "imsi": "omitted"
+      },
+      "action": {
+        "kind": "result"
+      }
+    },
+    {
+      "id": "gateway-congestion",
+      "match": {
+        "procedure": "mo-forward-sm",
+        "subscriber": "sub-a",
+        "imsi": "present"
+      },
+      "action": {
+        "kind": "map_error",
+        "error": "smDeliveryFailure",
+        "cause": "serviceCentreCongestion"
+      }
+    }
+  ]
+}

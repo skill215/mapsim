@@ -1,0 +1,14 @@
+{
+  "rules": [
+    {
+      "id": "accept-alert",
+      "match": {
+        "procedure": "alert-sc",
+        "subscriber": "sub-a"
+      },
+      "action": {
+        "kind": "result"
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "correlationId": "case-01",
+  "source": "gmsc-a",
+  "target": "msc-a",
+  "procedure": "mt-forward-sm",
+  "subscriber": "sub-a",
+  "timeoutMs": 3000,
+  "message": "delivery-a",
+  "routeRef": "replace-with-routeRef",
+  "bindingId": "deliver"
+}

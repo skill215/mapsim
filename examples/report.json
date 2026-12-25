@@ -1,0 +1,11 @@
+{
+  "correlationId": "case-01",
+  "source": "gmsc-a",
+  "target": "hlr-a",
+  "procedure": "report-sm-delivery-status",
+  "subscriber": "sub-a",
+  "timeoutMs": 3000,
+  "bindingId": "query",
+  "serviceCentre": "sc-a",
+  "deliveryOutcome": "absentSubscriber"
+}

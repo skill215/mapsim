@@ -1,0 +1,49 @@
+{
+  "link": "memory-a",
+  "gmsc": "smsc-a",
+  "hlr": "hlr-a",
+  "serviceCentreAddress": "99900002",
+  "priority": true,
+  "allowedErrors": [
+    "unknownSubscriber"
+  ],
+  "subscribers": {
+    "sub-a": "99900001234",
+    "sub-b": "99900001235"
+  },
+  "routes": {},
+  "limits": {
+    "pending": 64,
+    "results": 256,
+    "events": 1024,
+    "rules": 64
+  },
+  "mo": {
+    "smsc": "smsc-a",
+    "origins": {
+      "sub-a": "001010000000042"
+    },
+    "messages": {
+      "submit-a": {
+        "recipient": "sub-b",
+        "reference": 7,
+        "text": "private-submit"
+      },
+      "binary-a": {
+        "recipient": "sub-b",
+        "reference": 255,
+        "binaryHex": "000102feff"
+      }
+    },
+    "receivers": {
+      "cs-in": {
+        "remotePeer": "msc-a",
+        "imsiPolicy": "required"
+      },
+      "gw-in": {
+        "remotePeer": "ims-a",
+        "imsiPolicy": "optional"
+      }
+    }
+  }
+}

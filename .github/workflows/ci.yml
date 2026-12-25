@@ -1,0 +1,68 @@
+# SPDX-AI-Disclosure: ai-generated
+# SPDX-AI-Model: GPT-6
+# SPDX-AI-Provider: OpenAI
+# SPDX-AI-Scope: Check the published module, Memory gates, socket-free Linux adapter and offline fuzz regression.
+# SPDX-AI-Date: 2026-12-25
+
+name: Offline acceptance
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: offline-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GOWORK: "off"
+      GOTOOLCHAIN: local
+      MAPSIM_SCTP_GUEST: "0"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: .go-version
+          cache-dependency-path: go.sum
+      - name: Check formatting and dependencies
+        run: |
+          test -z "$(gofmt -l .)"
+          go mod download
+          go mod verify
+          go mod tidy -diff
+          test "$(go list -m -f '{{.Version}}{{if .Replace}} replaced{{end}}' github.com/skill215/mapkit)" = v0.4.0
+          git diff --exit-code -- go.mod go.sum
+      - run: go build -mod=readonly ./...
+      - run: go vet -mod=readonly ./...
+      - name: Rehearse private Memory scenarios
+        run: |
+          go build -mod=readonly -o "$RUNNER_TEMP/mapsim" ./cmd/mapsim
+          python3 -B scripts/test-waiting-memory.py "$RUNNER_TEMP/mapsim"
+          python3 -B scripts/test-delivery-memory.py "$RUNNER_TEMP/mapsim"
+          python3 -B scripts/test-lookup-memory.py --binary "$RUNNER_TEMP/mapsim"
+      - name: Check the Linux adapter without SCTP sockets
+        run: |
+          bash -n scripts/test-sigtran-guest.sh
+          go build -mod=readonly -tags mapkit_sctp ./...
+          go vet -mod=readonly -tags mapkit_sctp ./...
+          go test -mod=readonly -tags mapkit_sctp -overlay=scripts/guest-overlay.json -race -shuffle=on -count=1 -timeout=90s ./...
+      - run: go test -mod=readonly -count=1 -timeout=90s ./...
+      - run: go test -mod=readonly -race -shuffle=on -count=1 -timeout=90s ./...
+      - run: go test -mod=readonly -race -shuffle=on -count=20 -timeout=120s ./cmd/mapsim ./internal/control ./internal/sim
+      - name: Fuzz offline SRI-SM decoding
+        run: go test -mod=readonly ./internal/codec -run='^$' -fuzz=FuzzSRISM -fuzztime=100000x -parallel=2
+        timeout-minutes: 10
+      - name: Validate standalone distribution
+        run: |
+          python3 -IB scripts/package.py "$RUNNER_TEMP/distribution"
+          bash scripts/test-release.sh "$RUNNER_TEMP/distribution" "$(git rev-parse HEAD)"

@@ -1,0 +1,77 @@
+{
+  "link": "memory-a",
+  "gmsc": "gmsc-a",
+  "hlr": "hlr-a",
+  "serviceCentreAddress": "99900002",
+  "priority": true,
+  "allowedErrors": [
+    "unknownSubscriber"
+  ],
+  "subscribers": {
+    "sub-a": "99900001234",
+    "sub-b": "99900001235"
+  },
+  "routes": {
+    "route-a": {
+      "subscriber": "sub-a",
+      "imsi": "001010000000042",
+      "networkNodeNumber": "99900003",
+      "servingNode": "msc-a"
+    },
+    "route-lmsi": {
+      "subscriber": "sub-a",
+      "imsi": "001010000000042",
+      "networkNodeNumber": "99900003",
+      "servingNode": "msc-a",
+      "lmsi": "00a1b2c3"
+    },
+    "route-gw": {
+      "subscriber": "sub-a",
+      "imsi": "001010000000043",
+      "networkNodeNumber": "99900004",
+      "servingNode": "ims-a"
+    },
+    "route-smsf": {
+      "subscriber": "sub-a",
+      "imsi": "001010000000042",
+      "networkNodeNumber": "99900005",
+      "servingNode": "smsf-a"
+    }
+  },
+  "limits": {
+    "pending": 64,
+    "results": 256,
+    "events": 1024,
+    "rules": 64
+  },
+  "mt": {
+    "lookupBinding": "query",
+    "ttlMs": 30000,
+    "targets": {
+      "route-a": {
+        "bindingId": "deliver",
+        "role": "msc"
+      },
+      "route-lmsi": {
+        "bindingId": "deliver",
+        "role": "msc"
+      },
+      "route-gw": {
+        "bindingId": "gateway",
+        "role": "ims-gateway"
+      }
+    },
+    "messages": {
+      "delivery-a": {
+        "originator": "Lab",
+        "timestamp": "2026-12-19T12:00:00Z",
+        "text": "private-delivery"
+      },
+      "binary-a": {
+        "originator": "Lab",
+        "timestamp": "2026-12-19T12:00:00Z",
+        "binaryHex": "000102feff"
+      }
+    }
+  }
+}

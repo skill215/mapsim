@@ -1,0 +1,36 @@
+{
+  "link": "memory-a",
+  "gmsc": "gmsc-a",
+  "hlr": "hlr-a",
+  "serviceCentreAddress": "99900002",
+  "priority": true,
+  "allowedErrors": [
+    "unknownSubscriber"
+  ],
+  "subscribers": {
+    "sub-a": "99900001234",
+    "sub-b": "99900001235"
+  },
+  "routes": {
+    "route-a": {
+      "subscriber": "sub-a",
+      "imsi": "001010000000042",
+      "networkNodeNumber": "99900003",
+      "servingNode": "msc-a"
+    }
+  },
+  "limits": {
+    "pending": 64,
+    "results": 256,
+    "events": 1024,
+    "rules": 64
+  },
+  "report": {
+    "bindingId": "query",
+    "serviceCentre": "sc-a",
+    "shareSRI": true,
+    "storedAliases": {
+      "sub-a": "stored-a"
+    }
+  }
+}

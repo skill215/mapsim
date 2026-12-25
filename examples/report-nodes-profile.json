@@ -1,0 +1,71 @@
+{
+  "link": "memory-a",
+  "gmsc": "gmsc-a",
+  "hlr": "hlr-a",
+  "serviceCentreAddress": "99900002",
+  "priority": true,
+  "allowedErrors": [
+    "unknownSubscriber"
+  ],
+  "subscribers": {
+    "sub-a": "99900001234",
+    "sub-b": "99900001235"
+  },
+  "routes": {
+    "route-a": {
+      "subscriber": "sub-a",
+      "imsi": "001010000000042",
+      "networkNodeNumber": "99900003",
+      "servingNode": "msc-a"
+    }
+  },
+  "limits": {
+    "pending": 64,
+    "results": 256,
+    "events": 1024,
+    "rules": 64
+  },
+  "report": {
+    "bindingId": "query",
+    "serviceCentre": "sc-a",
+    "shareSRI": true,
+    "storedAliases": {
+      "sub-a": "stored-a"
+    },
+    "smServingNodeLists": true,
+    "servingNodes": {
+      "node-0": {
+        "number": "99900010"
+      },
+      "node-1": {
+        "number": "99900011"
+      },
+      "node-2": {
+        "diameterName": "mme-2.lab.invalid",
+        "diameterRealm": "lab.invalid"
+      },
+      "node-3": {
+        "number": "99900013"
+      },
+      "node-4": {
+        "number": "99900014"
+      },
+      "node-5": {
+        "number": "99900015"
+      },
+      "node-6": {
+        "number": "99900016"
+      },
+      "node-7": {
+        "diameterName": "mme-7.lab.invalid",
+        "diameterRealm": "lab.invalid"
+      },
+      "node-8": {
+        "number": "99900018"
+      },
+      "node-9": {
+        "number": "99900019"
+      }
+    }
+  }
+}

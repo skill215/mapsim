@@ -1,0 +1,27 @@
+{
+  "link": "lab-a",
+  "gmsc": "gmsc-a",
+  "hlr": "hlr-a",
+  "serviceCentreAddress": "99900002",
+  "priority": true,
+  "allowedErrors": ["unknownSubscriber"],
+  "subscribers": {
+    "sub-a": "99900001234",
+    "sub-b": "99900001235"
+  },
+  "routes": {},
+  "limits": {
+    "pending": 64,
+    "results": 256,
+    "events": 1024,
+    "rules": 64
+  },
+  "ready": {
+    "bindingId": "availability",
+    "imsPeer": "ims-a",
+    "imsis": {
+      "sub-a": "001010000000042",
+      "sub-b": "001010000000043"
+    }
+  }
+}

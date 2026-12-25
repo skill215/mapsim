@@ -1,0 +1,10 @@
+{
+  "correlationId": "case-01",
+  "source": "msc-a",
+  "target": "smsc-a",
+  "procedure": "mo-forward-sm",
+  "subscriber": "sub-a",
+  "timeoutMs": 3000,
+  "message": "submit-a",
+  "bindingId": "serving"
+}

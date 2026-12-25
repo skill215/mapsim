@@ -1,0 +1,64 @@
+# SPDX-AI-Disclosure: ai-generated
+# SPDX-AI-Model: GPT-6
+# SPDX-AI-Provider: OpenAI
+# SPDX-AI-Scope: Publish and independently recheck the tagged stable release.
+# SPDX-AI-Date: 2026-12-25
+
+name: Stable distribution
+
+on:
+  push:
+    tags: ['v0.1.0']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'skill215/mapsim'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GOWORK: "off"
+      GOTOOLCHAIN: local
+      MAPSIM_SCTP_GUEST: "0"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: .go-version
+          cache-dependency-path: go.sum
+      - name: Check tag, module and consumers
+        run: |
+          test "$GITHUB_REF_NAME" = "$(cat VERSION)"
+          test "$GITHUB_SHA" = "$(git rev-parse HEAD)"
+          go mod download
+          go mod verify
+          go test -mod=readonly -count=1 ./...
+          go test -mod=readonly -count=1 -tags mapkit_sctp,mapsim_guest_lab ./...
+      - name: Build from tag and verify an independent install
+        run: |
+          python3 -IB scripts/package.py "$RUNNER_TEMP/dist"
+          bash scripts/test-release.sh "$RUNNER_TEMP/dist" "$GITHUB_SHA"
+      - name: Publish the stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --verify-tag --latest \
+              --title "mapsim $GITHUB_REF_NAME · Linux x86-64" \
+              --notes-file docs/release.md "$RUNNER_TEMP/dist/"*
+          fi
+          test "$(gh release view "$GITHUB_REF_NAME" --json isPrerelease,isDraft --jq '(.isPrerelease | not) and (.isDraft | not)')" = true
+          gh release download "$GITHUB_REF_NAME" --dir "$RUNNER_TEMP/download"
+      - name: Validate downloaded assets
+        run: |
+          cmp "$RUNNER_TEMP/dist/SHA256SUMS" "$RUNNER_TEMP/download/SHA256SUMS"
+          bash scripts/test-release.sh "$RUNNER_TEMP/download" "$GITHUB_SHA"
+          cat "$RUNNER_TEMP/download/SHA256SUMS"

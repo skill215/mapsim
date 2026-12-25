@@ -1,0 +1,8 @@
+{
+  "correlationId": "case-01",
+  "source": "gmsc-a",
+  "target": "hlr-a",
+  "procedure": "sri-sm",
+  "subscriber": "sub-a",
+  "timeoutMs": 3000
+}

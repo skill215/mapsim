@@ -1,0 +1,14 @@
+{
+  "rules": [
+    {
+      "id": "known",
+      "match": {"procedure": "sri-sm", "subscriber": "sub-a"},
+      "action": {"kind": "result", "fixture": "route-a"}
+    },
+    {
+      "id": "other",
+      "match": {"procedure": "sri-sm"},
+      "action": {"kind": "map_error", "error": "unknownSubscriber"}
+    }
+  ]
+}

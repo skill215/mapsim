@@ -1,0 +1,47 @@
+{
+  "link": "lab-a",
+  "gmsc": "gmsc-a",
+  "hlr": "hlr-a",
+  "serviceCentreAddress": "99900002",
+  "priority": true,
+  "allowedErrors": [
+    "unknownSubscriber"
+  ],
+  "subscribers": {
+    "sub-a": "99900001234"
+  },
+  "routes": {
+    "route-a": {
+      "subscriber": "sub-a",
+      "imsi": "001010000000042",
+      "networkNodeNumber": "99900003",
+      "servingNode": "msc-a"
+    }
+  },
+  "limits": {
+    "pending": 64,
+    "results": 256,
+    "events": 1024,
+    "rules": 64
+  },
+  "mt": {
+    "lookupBinding": "query",
+    "ttlMs": 7000,
+    "targets": {},
+    "homeRouting": {
+      "realRoute": "route-a",
+      "virtualMSC": "virtual-a",
+      "virtualNumber": "99900006",
+      "bindingId": "transfer",
+      "correlationPrefix": "00101001",
+      "onwardServiceCentre": "99900008"
+    },
+    "messages": {
+      "delivery-a": {
+        "originator": "Lab",
+        "timestamp": "2026-12-21T00:00:00Z",
+        "text": "Synthetic HR MT 4"
+      }
+    }
+  }
+}

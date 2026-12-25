@@ -1,0 +1,36 @@
+{
+  "alias": "lab-a",
+  "localNode": "gmsc-a",
+  "role": "asp",
+  "mode": "dial",
+  "local": "127.0.0.1:0",
+  "remote": "127.0.0.1:2905",
+  "setupTimeoutMs": 30000,
+  "routingContext": 1,
+  "outbound": {
+    "opc": 11,
+    "dpc": 22,
+    "ni": 2,
+    "calling": {
+      "ssn": 8,
+      "pointCode": 11
+    },
+    "called": {
+      "ssn": 6,
+      "pointCode": 22
+    }
+  },
+  "inbound": {
+    "opc": 33,
+    "dpc": 44,
+    "ni": 2,
+    "calling": {
+      "ssn": 6,
+      "pointCode": 33
+    },
+    "called": {
+      "ssn": 8,
+      "pointCode": 44
+    }
+  }
+}

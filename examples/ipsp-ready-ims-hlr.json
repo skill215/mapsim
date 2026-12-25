@@ -1,0 +1,36 @@
+{
+  "alias": "lab-a",
+  "localNode": "home-node",
+  "role": "ipsp",
+  "mode": "dial",
+  "local": "127.0.0.1:0",
+  "remote": "127.0.0.1:2906",
+  "setupTimeoutMs": 30000,
+  "aspUp": "remote",
+  "aspActive": "remote",
+  "dataProfile": "strict",
+  "activationRC": 37,
+  "inboundData": {"rc": 37, "na": 8},
+  "outboundData": {"rc": 37, "na": 8},
+  "bindings": [
+    {
+      "id": "availability",
+      "role": "hlr",
+      "localService": "hlr-a",
+      "remotePeer": "ims-a",
+      "sriPolicy": "legacy",
+      "receiveReady": true,
+      "limit": 8,
+      "inbound": {
+        "opc": 11, "dpc": 22, "ni": 2,
+        "called": {"ssn": 6, "routeOnGT": true, "globalTitle": {"Digits": "99900001234", "NumberingPlan": 1, "NatureOfAddress": 4}},
+        "calling": {"ssn": 8, "routeOnGT": true, "globalTitle": {"Digits": "99910008", "NumberingPlan": 1, "NatureOfAddress": 4}}
+      },
+      "outbound": {
+        "opc": 22, "dpc": 11, "ni": 2,
+        "called": {"ssn": 90, "routeOnGT": true, "globalTitle": {"Digits": "99910090", "NumberingPlan": 1, "NatureOfAddress": 4}},
+        "calling": {"ssn": 6, "routeOnGT": true, "globalTitle": {"Digits": "99900001234", "NumberingPlan": 1, "NatureOfAddress": 4}}
+      }
+    }
+  ]
+}

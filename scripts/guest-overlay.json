@@ -1,0 +1,14 @@
+{
+  "Replace": {
+    "internal/sim/automation_process_linux_test.go": "scripts/testdata/automation_process_linux_test.go",
+    "internal/sim/ready_process_linux_test.go": "scripts/testdata/ready_process_linux_test.go",
+    "internal/sim/report_nodes_process_linux_test.go": "scripts/testdata/report_nodes_process_linux_test.go",
+    "internal/sim/report_process_linux_test.go": "scripts/testdata/report_process_linux_test.go",
+    "internal/sim/alert_process_linux_test.go": "scripts/testdata/alert_process_linux_test.go",
+    "internal/sim/ipsp_process_linux_test.go": "scripts/testdata/ipsp_process_linux_test.go",
+    "internal/sim/mt_process_linux_test.go": "scripts/testdata/mt_process_linux_test.go",
+    "internal/sim/gmsc_process_linux_test.go": "scripts/testdata/gmsc_process_linux_test.go",
+    "internal/sim/mo_process_linux_test.go": "scripts/testdata/mo_process_linux_test.go",
+    "internal/sim/iwmsc_process_linux_test.go": "scripts/testdata/iwmsc_process_linux_test.go"
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "alias": "lab-a",
+  "localNode": "station-a",
+  "role": "ipsp",
+  "mode": "listen",
+  "local": "127.0.0.1:2906",
+  "remote": "127.0.0.1:0",
+  "setupTimeoutMs": 30000,
+  "aspUp": "local",
+  "aspActive": "local",
+  "dataProfile": "hlr-cs",
+  "activationRC": 0,
+  "inboundData": {
+    "na": 8
+  },
+  "outboundData": {
+    "rc": 0,
+    "na": 8
+  },
+  "bindings": [
+    {
+      "id": "home",
+      "role": "hlr",
+      "localService": "hlr-a",
+      "remotePeer": "gmsc-a",
+      "sriPolicy": "optional",
+      "limit": 8,
+      "inbound": {
+        "opc": 11,
+        "dpc": 22,
+        "ni": 2,
+        "called": { "ssn": 6, "routeOnGT": true, "globalTitle": { "Digits": "99910001", "NumberingPlan": 1, "NatureOfAddress": 4 } },
+        "calling": { "ssn": 8, "routeOnGT": true, "globalTitle": { "Digits": "99910000", "NumberingPlan": 1, "NatureOfAddress": 4 } }
+      },
+      "outbound": {
+        "opc": 22,
+        "dpc": 11,
+        "ni": 2,
+        "called": { "ssn": 8, "routeOnGT": true, "globalTitle": { "Digits": "99910000", "NumberingPlan": 1, "NatureOfAddress": 4 } },
+        "calling": { "ssn": 6, "routeOnGT": true, "globalTitle": { "Digits": "999100011", "NumberingPlan": 1, "NatureOfAddress": 4 } }
+      }
+    },
+    {
+      "id": "alternate",
+      "role": "hlr",
+      "localService": "hlr-b",
+      "remotePeer": "gmsc-a",
+      "sriPolicy": "required",
+      "limit": 8,
+      "inbound": {
+        "opc": 11,
+        "dpc": 22,
+        "ni": 2,
+        "called": { "ssn": 6, "routeOnGT": true, "globalTitle": { "Digits": "99910002", "NumberingPlan": 1, "NatureOfAddress": 4 } },
+        "calling": { "ssn": 8, "routeOnGT": true, "globalTitle": { "Digits": "99910000", "NumberingPlan": 1, "NatureOfAddress": 4 } }
+      },
+      "outbound": {
+        "opc": 22,
+        "dpc": 11,
+        "ni": 2,
+        "called": { "ssn": 8, "routeOnGT": true, "globalTitle": { "Digits": "99910000", "NumberingPlan": 1, "NatureOfAddress": 4 } },
+        "calling": { "ssn": 6, "routeOnGT": true, "globalTitle": { "Digits": "999100012", "NumberingPlan": 1, "NatureOfAddress": 4 } }
+      }
+    },
+    {
+      "id": "serving",
+      "role": "msc",
+      "localService": "msc-a",
+      "remotePeer": "smsc-b",
+      "sriPolicy": "legacy",
+      "limit": 8,
+      "inbound": {
+        "opc": 11,
+        "dpc": 22,
+        "ni": 2,
+        "called": { "ssn": 8, "routeOnGT": true, "globalTitle": { "Digits": "99910003", "NumberingPlan": 1, "NatureOfAddress": 4 } },
+        "calling": { "ssn": 8, "routeOnGT": true, "globalTitle": { "Digits": "99910000", "NumberingPlan": 1, "NatureOfAddress": 4 } }
+      },
+      "outbound": {
+        "opc": 22,
+        "dpc": 11,
+        "ni": 2,
+        "called": { "ssn": 8, "routeOnGT": true, "globalTitle": { "Digits": "99910000", "NumberingPlan": 1, "NatureOfAddress": 4 } },
+        "calling": { "ssn": 8, "routeOnGT": true, "globalTitle": { "Digits": "999100013", "NumberingPlan": 1, "NatureOfAddress": 4 } }
+      }
+    },
+    {
+      "id": "query",
+      "role": "smsc",
+      "localService": "gmsc-a",
+      "remotePeer": "hlr-a",
+      "sriPolicy": "optional",
+      "limit": 8,
+      "inbound": {
+        "opc": 11,
+        "dpc": 22,
+        "ni": 2,
+        "called": { "ssn": 8, "routeOnGT": true, "globalTitle": { "Digits": "99910004", "NumberingPlan": 1, "NatureOfAddress": 4 } },
+        "calling": { "ssn": 6, "routeOnGT": true, "globalTitle": { "Digits": "99910000", "NumberingPlan": 1, "NatureOfAddress": 4 } }
+      },
+      "outbound": {
+        "opc": 22,
+        "dpc": 11,
+        "ni": 2,
+        "called": { "ssn": 6, "routeOnGT": true, "globalTitle": { "Digits": "99910000", "NumberingPlan": 1, "NatureOfAddress": 4 } },
+        "calling": { "ssn": 8, "routeOnGT": true, "globalTitle": { "Digits": "999100014", "NumberingPlan": 1, "NatureOfAddress": 4 } }
+      }
+    },
+    {
+      "id": "check",
+      "role": "smsc",
+      "localService": "gmsc-a",
+      "remotePeer": "hlr-b",
+      "sriPolicy": "required",
+      "limit": 8,
+      "inbound": {
+        "opc": 11,
+        "dpc": 22,
+        "ni": 2,
+        "called": { "ssn": 8, "routeOnGT": true, "globalTitle": { "Digits": "99910005", "NumberingPlan": 1, "NatureOfAddress": 4 } },
+        "calling": { "ssn": 6, "routeOnGT": true, "globalTitle": { "Digits": "99910000", "NumberingPlan": 1, "NatureOfAddress": 4 } }
+      },
+      "outbound": {
+        "opc": 22,
+        "dpc": 11,
+        "ni": 2,
+        "called": { "ssn": 6, "routeOnGT": true, "globalTitle": { "Digits": "99910000", "NumberingPlan": 1, "NatureOfAddress": 4 } },
+        "calling": { "ssn": 8, "routeOnGT": true, "globalTitle": { "Digits": "999100015", "NumberingPlan": 1, "NatureOfAddress": 4 } }
+      }
+    },
+    {
+      "id": "legacy",
+      "role": "hlr",
+      "localService": "hlr-c",
+      "remotePeer": "gmsc-a",
+      "sriPolicy": "legacy",
+      "limit": 8,
+      "inbound": {
+        "opc": 11,
+        "dpc": 22,
+        "ni": 2,
+        "called": { "ssn": 6, "routeOnGT": true, "globalTitle": { "Digits": "99910006", "NumberingPlan": 1, "NatureOfAddress": 4 } },
+        "calling": { "ssn": 8, "routeOnGT": true, "globalTitle": { "Digits": "99910000", "NumberingPlan": 1, "NatureOfAddress": 4 } }
+      },
+      "outbound": {
+        "opc": 22,
+        "dpc": 11,
+        "ni": 2,
+        "called": { "ssn": 8, "routeOnGT": true, "globalTitle": { "Digits": "99910000", "NumberingPlan": 1, "NatureOfAddress": 4 } },
+        "calling": { "ssn": 6, "routeOnGT": true, "globalTitle": { "Digits": "999100016", "NumberingPlan": 1, "NatureOfAddress": 4 } }
+      }
+    }
+  ]
+}

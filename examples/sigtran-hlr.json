@@ -1,0 +1,36 @@
+{
+  "alias": "lab-a",
+  "localNode": "hlr-a",
+  "role": "sgp",
+  "mode": "listen",
+  "local": "127.0.0.1:2905",
+  "remote": "127.0.0.1:0",
+  "setupTimeoutMs": 30000,
+  "routingContext": 1,
+  "outbound": {
+    "opc": 33,
+    "dpc": 44,
+    "ni": 2,
+    "calling": {
+      "ssn": 6,
+      "pointCode": 33
+    },
+    "called": {
+      "ssn": 8,
+      "pointCode": 44
+    }
+  },
+  "inbound": {
+    "opc": 11,
+    "dpc": 22,
+    "ni": 2,
+    "calling": {
+      "ssn": 8,
+      "pointCode": 11
+    },
+    "called": {
+      "ssn": 6,
+      "pointCode": 22
+    }
+  }
+}

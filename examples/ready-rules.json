@@ -1,0 +1,38 @@
+{
+  "rules": [
+    {
+      "id": "ack-absent",
+      "match": {
+        "procedure": "ready-for-sm",
+        "subscriber": "sub-a",
+        "alertReason": "ms-Present"
+      },
+      "action": {
+        "kind": "result",
+        "resultParameter": "absent"
+      }
+    },
+    {
+      "id": "ack-empty",
+      "match": {
+        "procedure": "ready-for-sm",
+        "subscriber": "sub-a",
+        "alertReason": "memoryAvailable"
+      },
+      "action": {
+        "kind": "result",
+        "resultParameter": "empty"
+      }
+    },
+    {
+      "id": "unknown",
+      "match": {
+        "procedure": "ready-for-sm"
+      },
+      "action": {
+        "kind": "map_error",
+        "error": "unknownSubscriber"
+      }
+    }
+  ]
+}

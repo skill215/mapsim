@@ -1,0 +1,14 @@
+{
+  "rules": [
+    {
+      "id": "accept-mo",
+      "match": {
+        "procedure": "mo-forward-sm",
+        "subscriber": "sub-a"
+      },
+      "action": {
+        "kind": "result"
+      }
+    }
+  ]
+}

@@ -32,3 +32,13 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# Local simulator artifacts and private lab data
+/mapsim
+/bin/
+/lab.local/
+*.pcap
+*.pcapng
+*.key
+.env.*
+!.env.example

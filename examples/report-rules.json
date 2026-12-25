@@ -1,0 +1,46 @@
+{
+  "rules": [
+    {
+      "id": "known",
+      "match": {
+        "procedure": "sri-sm",
+        "subscriber": "sub-a"
+      },
+      "action": {
+        "kind": "result",
+        "fixture": "route-a"
+      }
+    },
+    {
+      "id": "other",
+      "match": {
+        "procedure": "sri-sm"
+      },
+      "action": {
+        "kind": "map_error",
+        "error": "unknownSubscriber"
+      }
+    },
+    {
+      "id": "store",
+      "match": {
+        "procedure": "report-sm-delivery-status",
+        "subscriber": "sub-a",
+        "deliveryOutcome": "absentSubscriber"
+      },
+      "action": {
+        "kind": "result",
+        "storedMSISDN": "stored-a"
+      }
+    },
+    {
+      "id": "accept-report",
+      "match": {
+        "procedure": "report-sm-delivery-status"
+      },
+      "action": {
+        "kind": "result"
+      }
+    }
+  ]
+}
