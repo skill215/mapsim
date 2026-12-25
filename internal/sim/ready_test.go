@@ -277,8 +277,22 @@ func TestReadyMemory(t *testing.T) {
 		if op.Outcome != "result" || op.ResultParameter != "empty" || op.Result != nil || len(e.grants) != 0 {
 			t.Fatal(op)
 		}
-		rows, _ := e.Events("", 100)
-		if len(rows.Events) != 4 || rows.Events[1].RuleRevision != rev || rows.Events[2].RuleRevision != rev {
+		rows, err := e.Events("", 100)
+		if err != nil || len(rows.Events) != 4 {
+			t.Fatal(rows, err)
+		}
+		// The caller may observe completion before the responder logs its reply.
+		// Match the two sides by their own IDs without ordering those final writes.
+		invoke, decision := rows.Events[0], rows.Events[1]
+		reply, completion := rows.Events[2], rows.Events[3]
+		if reply.Kind == "completed" {
+			reply, completion = completion, reply
+		}
+		if invoke.Kind != "invoke" || invoke.OperationID != first.ID ||
+			decision.Kind != "result" || decision.InboundID == "" || decision.RuleRevision != rev ||
+			reply.Kind != "reply" || reply.InboundID != decision.InboundID || reply.RuleRevision != rev ||
+			reply.RuleID != slow.ID || reply.Outcome != "accepted" ||
+			completion.Kind != "completed" || completion.OperationID != first.ID || completion.Outcome != "result" {
 			t.Fatal(rows)
 		}
 		for key, want := range map[string]string{"timeout": "timeout", "cancel": "canceled"} {
