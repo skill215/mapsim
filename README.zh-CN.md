@@ -3,7 +3,7 @@ SPDX-AI-Disclosure: ai-generated
 SPDX-AI-Model: GPT-6
 SPDX-AI-Provider: OpenAI
 SPDX-AI-Scope: Chinese installation guide and synthetic MAP scenarios.
-SPDX-AI-Date: 2026-12-25
+SPDX-AI-Date: 2026-12-26
 -->
 
 <div align="center">
@@ -19,6 +19,8 @@ SPDX-AI-Date: 2026-12-25
 在一台机器上启动合成的 HLR、MSC、VLR 或短信网关。用规则控制对端返回成功、错误、延迟或静默，再通过操作号和事件游标检查每一次调用。默认使用 Memory，无需外部信令连接。
 
 [Docker Hub](https://hub.docker.com/r/skill215/mapsim/tags) · Linux amd64 · `0.1.0-r1-memory` 与 `0.1.0-r1-sigtran`。SIGTRAN 镜像可导出准备工具，使用摘要固定的只读运行时启动独立内核。[安装步骤与校验值](packaging/d1/README.zh-CN.md)
+
+**单对端接入预览**　[通用控制器](packaging/d2/README.md) 支持核对[双方信令声明](packaging/d2/external.md)，在专用隔离线路上检查关联及操作权限。当前提供源码和本地构建方法，详见[版本计划](packaging/d2/release.md)。
 
 ## 安装与自检
 

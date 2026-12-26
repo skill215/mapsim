@@ -1,8 +1,8 @@
 # SPDX-AI-Disclosure: ai-generated
 # SPDX-AI-Model: GPT-6
 # SPDX-AI-Provider: OpenAI
-# SPDX-AI-Scope: Check the published module, Memory gates, socket-free Linux adapter and offline fuzz regression.
-# SPDX-AI-Date: 2026-12-25
+# SPDX-AI-Scope: Check the published module, Memory gates, socket-free Linux adapter, local peer bundle and offline protocol regression.
+# SPDX-AI-Date: 2026-12-26
 
 name: Offline acceptance
 
@@ -62,6 +62,8 @@ jobs:
       - name: Fuzz offline SRI-SM decoding
         run: go test -mod=readonly ./internal/codec -run='^$' -fuzz=FuzzSRISM -fuzztime=100000x -parallel=2
         timeout-minutes: 10
+      - name: Rebuild and verify the offline peer controller
+        run: python3 -IB packaging/d2/test_preview.py
       - name: Validate standalone distribution
         run: |
           python3 -IB scripts/package.py "$RUNNER_TEMP/distribution"

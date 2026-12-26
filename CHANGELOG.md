@@ -3,10 +3,18 @@ SPDX-AI-Disclosure: ai-generated
 SPDX-AI-Model: GPT-6
 SPDX-AI-Provider: OpenAI
 SPDX-AI-Scope: Public version history.
-SPDX-AI-Date: 2026-12-25
+SPDX-AI-Date: 2026-12-26
 -->
 
 # Changelog
+
+## Unreleased
+
+- Added a [single-peer controller preview](packaging/d2/README.md) for a dedicated
+  Guest and a caller-provided channel, with independent peer declarations,
+  per-binding preflight and synthetic multi-procedure qualification.
+- Added offline controller packaging checks and a [separate version plan](packaging/d2/release.md).
+  Existing stable archives and image tags remain unchanged.
 
 ## [v0.1.0](https://github.com/skill215/mapsim/releases/tag/v0.1.0) · 2026-12-25
 
