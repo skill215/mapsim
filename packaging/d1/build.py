@@ -158,6 +158,35 @@ def layer_check(path, files):
                 "local runtime entered a public layer")
 
 
+def locked_export(data, expected, repository):
+    """Reproduce a locked Docker save after pulling the same image from Docker Hub."""
+    if sha(data) == expected["archiveSha256"]:
+        return data
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as tar:
+        member, = [m for m in tar if m.name == "index.json"]
+        require(member.isreg() and member.offset_data == member.offset + 512, "unexpected index header")
+        raw = tar.extractfile(member).read()
+    index = json.loads(raw)
+    descriptor, = index["manifests"]
+    require(descriptor["digest"] == expected["dockerId"], "unexpected manifest")
+    require(json.dumps(index, separators=(",", ":")).encode() == raw, "unexpected index encoding")
+    # containerd remembers the distribution source in this outer index only.
+    source = descriptor["annotations"].pop("containerd.io/distribution.source.docker.io", None)
+    require(source == repository, "unexpected export source")
+    body = json.dumps(index, separators=(",", ":")).encode()
+
+    # Preserve Docker's exact tar dialect, including the device fields. Only
+    # the index size, header checksum and block padding follow the new body.
+    header = bytearray(data[member.offset:member.offset_data])
+    header[124:136] = b"%011o\0" % len(body)
+    header[148:156] = b" " * 8
+    header[148:156] = b"%06o\0 " % sum(header)
+    end = member.offset_data + member.size + (-member.size % 512)
+    result = data[:member.offset] + header + body + bytes(-len(body) % 512) + data[end:]
+    require(sha(result) == expected["archiveSha256"], "unapproved Docker export")
+    return result
+
+
 def image(out, mode, files, executable, identity):
     # Only this dictionary is streamed. No staging directory is sent to Docker.
     ctx = {"payload/" + k: v for k, v in files.items()}
@@ -184,6 +213,14 @@ def image(out, mode, files, executable, identity):
     path = out / ("mapsim-" + version + ".tar")
     sp.run(["docker", "save", "-o", path, tag], check=True)
     layer_check(path, files)
+    lock = json.loads((HERE / "images.lock.json").read_bytes())
+    for expected in lock["images"]:
+        if (tag, inspect["Id"]) == (expected["tag"], expected["dockerId"]):
+            data = path.read_bytes()
+            verified = locked_export(data, expected, lock["registry"].removeprefix("docker.io/"))
+            if verified != data:
+                path.write_bytes(verified)
+            break
     record = dict(identity, imageId=inspect["Id"], imageBytes=inspect["Size"], image=tag,
                   archiveSha256=sha(path.read_bytes()), assets=sha(files["assets.json"]),
                   context=sha(payload), controller=sha(files["control"]))

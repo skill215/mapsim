@@ -15,6 +15,8 @@ SPDX-AI-Date: 2026-12-26
 - Kept the two image roles and stable core v0.1.0. The pinned runtime can be reused.
   The supervisor package is 1.0.1. Keep r1 for rollback.
 - Added repeatable offline checks for the local qualification harness.
+- Reproduce the locked Docker archives after a Hub pull. The builder checks the
+  full archive digest after removing the cached repository annotation.
 
 ## [v0.1.0](https://github.com/skill215/mapsim/releases/tag/v0.1.0) · 2026-12-25
 
