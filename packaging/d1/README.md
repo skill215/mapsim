@@ -3,33 +3,35 @@ SPDX-AI-Disclosure: ai-generated
 SPDX-AI-Model: GPT-6
 SPDX-AI-Provider: OpenAI
 SPDX-AI-Scope: D1 offline installation, integration and lifecycle in English.
-SPDX-AI-Date: 2026-12-25
+SPDX-AI-Date: 2026-12-26
 -->
 
 # mapsim D1 · offline deployment
 
 [中文](README.zh-CN.md) · [Acceptance](acceptance.md) · [Image lock](images.lock.json) · [Rebuild and provenance](supply-chain.md)
 
-**[Docker Hub · skill215/mapsim](https://hub.docker.com/r/skill215/mapsim/tags)** · Both Linux amd64 images were published and retested by registry digest. Version 0.1.0-r1 is packaging revision 1 of the v0.1.0 program. The standalone Guest is version 1.0.0.
+**[Docker Hub · skill215/mapsim](https://hub.docker.com/r/skill215/mapsim/tags)** · Both Linux amd64 images were published and retested by registry digest. Version 0.1.0-r2 is packaging revision 2 of the v0.1.0 program. The standalone Guest is version 1.0.1.
+
+**Single-peer attachment in r2** · The SIGTRAN image now includes `mapsim-peer`, `peer plan`, `peer attach` and `peer-kit`. See the [integrated guide](integrated.md). The default UID 65532 needs read and traverse access to the runtime and execute access to the loader. Extract the verified local kit under a protected parent with `umask 022` to preserve these modes.
 
 The SIGTRAN image contains the supervisor, the core initramfs and the runtime preparation kit. The kernel, modules, BusyBox, firmware, QEMU and its libraries are assembled from locked Ubuntu packages on the staging host. Mount this runtime read-only. Its digest is pinned in the image and cannot be replaced by an environment variable. The complete local kit already includes this runtime. Keep it local.
 
 | Asset | Contents | Target |
 | --- | --- | --- |
-| `mapsim:0.1.0-r1-memory` | Static restricted client and official executable | Local Docker, 1 CPU and 192 MiB tested |
-| `mapsim-guest-1.0.0-linux-amd64.tar.gz` | Foreground manager, core initramfs and pinned endpoints | Ordinary Linux amd64 user and separately approved runtime |
-| `mapsim:0.1.0-r1-sigtran` | Same manager in a scratch image | Read-only runtime mount and disposable /tmp. Tested with a 2 CPU and 3 GiB total limit |
+| `mapsim:0.1.0-r2-memory` | Static restricted client and official executable | Local Docker, 1 CPU and 192 MiB tested |
+| `mapsim-guest-1.0.1-linux-amd64.tar.gz` | Foreground manager, core initramfs and pinned endpoints | Ordinary Linux amd64 user and separately approved runtime |
+| `mapsim:0.1.0-r2-sigtran` | Same manager in a scratch image | Read-only runtime mount and disposable /tmp. Tested with a 2 CPU and 3 GiB total limit |
 
 The program, image and Guest versions are independent. All bind [v0.1.0](https://github.com/skill215/mapsim/releases/tag/v0.1.0). No compiler or checkout is needed on the target. The optional host client uses Python 3.11+ and a local Docker CLI.
 
 ## Start from Docker Hub
 
-Use `skill215/mapsim:0.1.0-r1-memory` and `skill215/mapsim:0.1.0-r1-sigtran`. The example pins their digests. On a connected Linux amd64 preparation host use Bash, Docker, Python 3.14, curl, dpkg-deb and readelf. Only pull and fetch need connectivity. No system installs. Offline users can skip to the next section.
+Use `skill215/mapsim:0.1.0-r2-memory` and `skill215/mapsim:0.1.0-r2-sigtran`. The example pins their digests. On a connected Linux amd64 preparation host use Bash, Docker, Python 3.14, curl, dpkg-deb and readelf. Only pull and fetch need connectivity. No system installs. Offline users can skip to the next section.
 
 ```bash
 set -euo pipefail
-M=skill215/mapsim@sha256:157e16a67b7ea80a349f2d2eb8b7561f32bc85c6297918c163c46d8c8abe844c
-G=skill215/mapsim@sha256:45efd210240b25d95f7a75553c398f6842ff293cb2575acb7c9ce1a39224d668
+M=skill215/mapsim@sha256:e811ceb22b6fb4f0646abf8658c3845cedbd8e5b87cee2a5d5ccd749366714bf
+G=skill215/mapsim@sha256:ce12f257f56a5d0ad58a487b1176dc8b37e9f3f2132d0580f4e6a122b9f02263
 docker pull "$M"
 docker pull "$G"
 flags=(--pull=never --rm --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=128)
@@ -56,8 +58,8 @@ Verify the outer archive SHA-256 through a trusted channel before extraction int
 
 ```bash
 sha256sum -c SHA256SUMS
-M=7173f7f5c90da1685c61607015e4900aefccf2bd0176d85d032d7f02c0dbfc23
-G=3f114b639c4c821a143022da841b400d73f1897cc825bd22488199595b273be4
+M=604969c0068210625400da7082e7c99290c16bd95fffc71367a6faab12b9405c
+G=8f4bcf73645cd9793556f6e196cfd586f62f074efa125a7684a66ffff5cbedcf
 memory() { python3 -IB run.py memory "$M" "$@"; }
 memory verify
 memory load
@@ -70,13 +72,13 @@ memory stop --id "$cid"
 memory remove --id "$cid"
 ```
 
-On a host without Python, verify the archive and existing tag first, then run Docker directly. Export an installed tag with `docker save -o export.tar mapsim:0.1.0-r1-memory` and record the checksum separately.
+On a host without Python, verify the archive and existing tag first, then run Docker directly. Export an installed tag with `docker save -o export.tar mapsim:0.1.0-r2-memory` and record the checksum separately.
 
 ```bash
-docker load -i memory/mapsim-0.1.0-r1-memory.tar
+docker load -i memory/mapsim-0.1.0-r2-memory.tar
 docker run --pull=never --rm --network=none --read-only --cap-drop=ALL \
   --security-opt=no-new-privileges --pids-limit=128 --memory=192m --cpus=1 \
-  mapsim:0.1.0-r1-memory smoke
+  mapsim:0.1.0-r2-memory smoke
 ```
 
 ## Automation
@@ -112,7 +114,7 @@ guest smoke
 guest pair
 
 mkdir -m 700 instance
-tar xzf guest/mapsim-guest-1.0.0-linux-amd64.tar.gz -C instance
+tar xzf guest/mapsim-guest-1.0.1-linux-amd64.tar.gz -C instance
 cp -a runtime instance/
 export MAPSIM_INSTANCE=lab01
 instance/control verify
@@ -123,7 +125,7 @@ instance/control pair
 instance/control cleanup
 ```
 
-The guest function mounts the sibling runtime directory automatically. Alternatively specify `--runtime /absolute/path/runtime`. Standalone requires runtime/ beside control. The complete local `mapsim-guest-1.0.0-local-linux-amd64.tar.gz` already has both. Skip the copy for that archive.
+The guest function mounts the sibling runtime directory automatically. Alternatively specify `--runtime /absolute/path/runtime`. Standalone requires runtime/ beside control. The complete local `mapsim-guest-1.0.1-local-linux-amd64.tar.gz` already has both. Skip the copy for that archive.
 
 Use `verify` for the core and `preflight` for core plus runtime. For long-lived containers retain the full ID from guest create and pass it to start, status, stop and remove. For standalone run `MAPSIM_TIMEOUT=5m instance/control serve` in the foreground. In a second terminal set the same MAPSIM_INSTANCE and call status, health or stop. Wait for the original process to exit before cleanup. Allocate unique instance names per owner. The manager locks a private 0700 directory, uses a Unix socket and cleans up only its own stale socket and empty directory. Capture JSON lines on stdout and diagnostics on stderr.
 

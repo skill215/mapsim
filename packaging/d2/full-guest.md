@@ -41,8 +41,8 @@ A needs Python 3.11+, a trusted local OpenSSH client for remote runs and a worki
 
 ```sh
 set -eu
-python3 -IB packaging/d2/preview.py --qualification-guest "$GUEST" --with-compat mapsim-d2.8-qualification-linux-amd64.tar.gz
-python3 -IB packaging/d2/preview.py --qualification-guest "$GUEST" --with-compat --peer-only mapsim-d2.8-peer-linux-amd64.tar.gz
+python3 -IB packaging/d2/preview.py --qualification-guest "$GUEST" --with-compat mapsim-d2.9-qualification-linux-amd64.tar.gz
+python3 -IB packaging/d2/preview.py --qualification-guest "$GUEST" --with-compat --peer-only mapsim-d2.9-peer-linux-amd64.tar.gz
 ```
 
 Verify archive digests against the approved external manifest **before** extraction. On A use the qualification archive as `PACKAGE`. On B use the peer-only archive for the static worker or the same full archive for any mode. Set `RUNTIME` to the approved D1 archive. Run the following separately on each machine. `ROOT` must be an unused absolute path without symbolic links. Use letters, digits, dashes, underscores and dots in path segments.

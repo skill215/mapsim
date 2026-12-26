@@ -3,12 +3,14 @@ SPDX-AI-Disclosure: ai-generated
 SPDX-AI-Model: GPT-6
 SPDX-AI-Provider: OpenAI
 SPDX-AI-Scope: D1 acceptance evidence, compatibility, costs and explicit unexecuted gates.
-SPDX-AI-Date: 2026-12-25
+SPDX-AI-Date: 2026-12-26
 -->
 
-# D1 验收报告 · Local acceptance
+# D1 验收报告 · Local acceptance (r1)
 
-2026-12-25 · Linux amd64 · [镜像锁与摘要](images.lock.json) · [使用说明](README.zh-CN.md) · [Reproduce](supply-chain.md)
+历史记录仅适用于 r1。当前版本见 [r2 验收](acceptance-r2.md)。
+
+2026-12-25 · Linux amd64 · [镜像锁与摘要](images.r1.lock.json) · [使用说明](README.zh-CN.md) · [Reproduce](supply-chain.md)
 
 **Memory、独立 Guest 和 QEMU 容器通过本地验收。** [两份固定版本已公开发布](https://hub.docker.com/r/skill215/mapsim/tags)。验证范围为受控合成流量和隔离 Linux 内核。
 

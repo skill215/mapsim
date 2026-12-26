@@ -3,33 +3,35 @@ SPDX-AI-Disclosure: ai-generated
 SPDX-AI-Model: GPT-6
 SPDX-AI-Provider: OpenAI
 SPDX-AI-Scope: D1 offline installation, automation and recovery guide in Chinese.
-SPDX-AI-Date: 2026-12-25
+SPDX-AI-Date: 2026-12-26
 -->
 
 # mapsim D1 离线交付
 
 [English](README.md) · [验收报告](acceptance.md) · [镜像锁](images.lock.json) · [构建与来源](supply-chain.md)
 
-**[Docker Hub · skill215/mapsim](https://hub.docker.com/r/skill215/mapsim/tags)**　Linux amd64 的两种正式镜像已发布并通过按摘要复测。`0.1.0-r1` 表示正式程序 v0.1.0 的第 1 个容器包装版本，独立 Guest 为 1.0.0。
+**[Docker Hub · skill215/mapsim](https://hub.docker.com/r/skill215/mapsim/tags)**　Linux amd64 的两种正式镜像已发布并通过按摘要复测。`0.1.0-r2` 表示正式程序 v0.1.0 的第 2 个容器包装版本，独立 Guest 为 1.0.1。
+
+**r2 单对端接入**　SIGTRAN 镜像内置 `mapsim-peer`，新增 `peer plan`、`peer attach`、`peer-kit`。导出工具与合成样例即可在下游核对参数。接入只挂载已审批运行时和通道输入。详见[接入指南](integrated.md)。若以默认 UID 65532 运行，请确保其可读取运行时并执行加载器。私有模式解包可能限制读取，解压官方本地包时可使用 `umask 022` 并保留受控父目录。
 
 公开镜像只含已核对许可的程序、控制器及配套文件。SIGTRAN 镜像带核心 initramfs 和准备工具，QEMU、内核、模块、BusyBox、固件及库从固定 Ubuntu 包在本地生成，只读挂载。管理器将运行时摘要固定在构建产物中，外部参数不能替换信任基线。**本地完整套件已含运行时，无需联网，限本地使用。**
 
 | 资产 | 用途 | 运行条件 |
 | --- | --- | --- |
-| `mapsim:0.1.0-r1-memory` | 受限回环控制，合成 MAP 场景 | Docker Linux amd64，可用 1 CPU 和 192 MiB 配额 |
-| `mapsim-guest-1.0.0-linux-amd64.tar.gz` | 静态管理器、核心 initramfs、正式程序、固定端点 | 普通 Linux amd64 用户，独立运行时，串口，无需 KVM |
-| `mapsim:0.1.0-r1-sigtran` | 在隔离容器内托管同一管理器 | 只读运行时挂载，单独可写的 /tmp，已测总配额 2 CPU 和 3 GiB |
+| `mapsim:0.1.0-r2-memory` | 受限回环控制，合成 MAP 场景 | Docker Linux amd64，可用 1 CPU 和 192 MiB 配额 |
+| `mapsim-guest-1.0.1-linux-amd64.tar.gz` | 静态管理器、核心 initramfs、正式程序、固定端点 | 普通 Linux amd64 用户，独立运行时，串口，无需 KVM |
+| `mapsim:0.1.0-r2-sigtran` | 在隔离容器内托管同一管理器 | 只读运行时挂载，单独可写的 /tmp，已测总配额 2 CPU 和 3 GiB |
 
 三者共用 [v0.1.0 正式发行包](https://github.com/skill215/mapsim/releases/tag/v0.1.0)。程序版本、包装版本、Guest 版本分别锁定。目标机无需源码或编译器。`run.py` 仅在管理端用 Python 3.11+ 标准库和 Docker CLI。直接用 Docker 可省略 Python。
 
 ## 从 Docker Hub 开始
 
-固定标签为 `skill215/mapsim:0.1.0-r1-memory` 和 `skill215/mapsim:0.1.0-r1-sigtran`。下例用摘要锁定发布内容。在已批准联网的 Linux amd64 准备机上使用 Bash、Docker、Python 3.14、curl、dpkg-deb 和 readelf。仅拉取镜像和 fetch 步骤联网，无需系统安装。离线用户直接进入下一节。
+固定标签为 `skill215/mapsim:0.1.0-r2-memory` 和 `skill215/mapsim:0.1.0-r2-sigtran`。下例用摘要锁定发布内容。在已批准联网的 Linux amd64 准备机上使用 Bash、Docker、Python 3.14、curl、dpkg-deb 和 readelf。仅拉取镜像和 fetch 步骤联网，无需系统安装。离线用户直接进入下一节。
 
 ```bash
 set -euo pipefail
-M=skill215/mapsim@sha256:157e16a67b7ea80a349f2d2eb8b7561f32bc85c6297918c163c46d8c8abe844c
-G=skill215/mapsim@sha256:45efd210240b25d95f7a75553c398f6842ff293cb2575acb7c9ce1a39224d668
+M=skill215/mapsim@sha256:e811ceb22b6fb4f0646abf8658c3845cedbd8e5b87cee2a5d5ccd749366714bf
+G=skill215/mapsim@sha256:ce12f257f56a5d0ad58a487b1176dc8b37e9f3f2132d0580f4e6a122b9f02263
 docker pull "$M"
 docker pull "$G"
 flags=(--pull=never --rm --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=128)
@@ -56,8 +58,8 @@ done
 
 ```bash
 sha256sum -c SHA256SUMS
-M=7173f7f5c90da1685c61607015e4900aefccf2bd0176d85d032d7f02c0dbfc23
-G=3f114b639c4c821a143022da841b400d73f1897cc825bd22488199595b273be4
+M=604969c0068210625400da7082e7c99290c16bd95fffc71367a6faab12b9405c
+G=8f4bcf73645cd9793556f6e196cfd586f62f074efa125a7684a66ffff5cbedcf
 memory() { python3 -IB run.py memory "$M" "$@"; }
 memory verify
 memory load
@@ -70,13 +72,13 @@ memory stop --id "$cid"
 memory remove --id "$cid"
 ```
 
-不使用管理端脚本时可直接执行下列命令。加载前确认本地没有同名异物。`docker save -o export.tar mapsim:0.1.0-r1-memory` 可再次导出。单独记录新导出文件的摘要，不覆盖原档。
+不使用管理端脚本时可直接执行下列命令。加载前确认本地没有同名异物。`docker save -o export.tar mapsim:0.1.0-r2-memory` 可再次导出。单独记录新导出文件的摘要，不覆盖原档。
 
 ```bash
-docker load -i memory/mapsim-0.1.0-r1-memory.tar
+docker load -i memory/mapsim-0.1.0-r2-memory.tar
 docker run --pull=never --rm --network=none --read-only --cap-drop=ALL \
   --security-opt=no-new-privileges --pids-limit=128 --memory=192m --cpus=1 \
-  mapsim:0.1.0-r1-memory smoke
+  mapsim:0.1.0-r2-memory smoke
 ```
 
 ## 业务自动化
@@ -112,7 +114,7 @@ guest smoke
 guest pair
 
 mkdir -m 700 instance
-tar xzf guest/mapsim-guest-1.0.0-linux-amd64.tar.gz -C instance
+tar xzf guest/mapsim-guest-1.0.1-linux-amd64.tar.gz -C instance
 cp -a runtime instance/
 export MAPSIM_INSTANCE=lab01
 instance/control verify
@@ -123,7 +125,7 @@ instance/control pair
 instance/control cleanup
 ```
 
-`guest` 命令默认挂载套件内的 runtime 目录，仅允许匹配给定摘要的文件。也可以显式传 `--runtime /absolute/path/runtime`。独立运行只需将正式 Guest 包解压，并将 runtime 放在 control 同级。若使用本地整合版 `mapsim-guest-1.0.0-local-linux-amd64.tar.gz`，直接解压即可，跳过复制步骤。
+`guest` 命令默认挂载套件内的 runtime 目录，仅允许匹配给定摘要的文件。也可以显式传 `--runtime /absolute/path/runtime`。独立运行只需将正式 Guest 包解压，并将 runtime 放在 control 同级。若使用本地整合版 `mapsim-guest-1.0.1-local-linux-amd64.tar.gz`，直接解压即可，跳过复制步骤。
 
 `verify` 只检查核心，`preflight` 进一步检查运行时。容器长期运行使用 `guest create` 返回的完整 ID，按 ID 调用 start、status、stop 和 remove。独立程序使用 `MAPSIM_TIMEOUT=5m instance/control serve` 前台运行。另一个终端设置相同的 `MAPSIM_INSTANCE`，用 status、health 和 stop 管理，等待主进程正常退出后 cleanup。实例名按使用者唯一分配。目录权限 0700，目录锁防止并发占用，清理仅移除遗留套接字和自有空目录。保留标准输出 JSON 行和标准错误串口诊断。
 

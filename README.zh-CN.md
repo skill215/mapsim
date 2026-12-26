@@ -18,9 +18,9 @@ SPDX-AI-Date: 2026-12-26
 
 在一台机器上启动合成的 HLR、MSC、VLR 或短信网关。用规则控制对端返回成功、错误、延迟或静默，再通过操作号和事件游标检查每一次调用。默认使用 Memory，无需外部信令连接。
 
-[Docker Hub](https://hub.docker.com/r/skill215/mapsim/tags) · Linux amd64 · `0.1.0-r1-memory` 与 `0.1.0-r1-sigtran`。SIGTRAN 镜像可导出准备工具，使用摘要固定的只读运行时启动独立内核。[安装步骤与校验值](packaging/d1/README.zh-CN.md)
+[Docker Hub](https://hub.docker.com/r/skill215/mapsim/tags) · Linux amd64 · `0.1.0-r2-memory` 与 `0.1.0-r2-sigtran`。SIGTRAN 镜像可导出准备工具，使用摘要固定的只读运行时启动独立内核。[安装步骤与校验值](packaging/d1/README.zh-CN.md)
 
-**单对端接入预览**　[通用控制器](packaging/d2/README.md) 支持核对[双方信令声明](packaging/d2/external.md)，在专用隔离线路上检查关联及操作权限。当前提供源码和本地构建方法，详见[版本计划](packaging/d2/release.md)。
+**单对端接入**　SIGTRAN 镜像已集成 `mapsim-peer`，支持双方声明比对、受控建链和逐项操作预检。直接从镜像导出 `peer-kit` 即可使用下游自动化工具。详见[双镜像使用说明](packaging/d1/integrated.md)。
 
 ## 安装与自检
 

@@ -10,13 +10,15 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import runpy
+import secrets
 import stat
 import subprocess
 import time
 
 HERE = Path(__file__).resolve().parent
 TOOL = HERE / "mapsim-peer"
-TOOL_SHA = "1588fa2702edb563c57b7fa7c0c1cc1970d533ecd6bb806b2c0bf381c727555a"
+TOOL_SHA = "e9f51c9a9f5ef22e31ea50f392897b2be6d6cd8d8b5941bec75e31867f9196c5"
 SCHEMA = "mapsim.external.v1"
 PROCEDURES = {"sri-sm", "mt-forward-sm", "mo-forward-sm", "send-imsi-v2",
               "report-sm-delivery-status", "ready-for-sm", "alert-sc"}
@@ -115,7 +117,12 @@ def compare(peer, endpoint, channel):
 
 
 def review(args):
-    check(sha(read(TOOL, 16 << 20)) == TOOL_SHA, "controller_digest")
+    if args.image:
+        adapter = HERE / "deploy.py"
+        identity = [args.image, sha(read(adapter, 128 << 10))]
+    else:
+        check(sha(read(TOOL, 16 << 20)) == TOOL_SHA, "controller_digest")
+        identity = TOOL_SHA
     channel = Path(args.channel_dir)
     check(channel != Path("/") and channel.is_absolute() and str(channel) == args.channel_dir and ".." not in channel.parts
           and not args.channel_dir.startswith("//"), "channel_path")
@@ -125,8 +132,10 @@ def review(args):
     endpoint, peer = decode(raw), decode(declaration)
     decode(profile)
     flags = ["--profile", args.profile, "--endpoint", args.endpoint, "--peer-mac", args.peer_mac]
-    run = subprocess.run([TOOL, "plan", *flags], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                         stdin=subprocess.DEVNULL, timeout=5)
+    cmd = ([TOOL, "plan", *flags] if not args.image else
+           runpy.run_path(str(adapter))["plan"](args.image, args.profile, args.endpoint, args.peer_mac))
+    run = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                         stdin=subprocess.DEVNULL, timeout=25 if args.image else 5)
     check(run.returncode == 0, "transport_plan")
     record = json.loads(run.stdout)
     plan = record["plan"]
@@ -134,7 +143,7 @@ def review(args):
           and plan["contract"] == "mapsim.ta.v1" and plan["channel"]["schema"] == "mapsim.channel.v1"
           and plan["profileDigest"] == sha(profile) and plan["endpointDigest"] == sha(raw), "plan_identity")
     demands = compare(peer, endpoint, plan["channel"])
-    scope = [SCHEMA, sha(read(Path(__file__), 128 << 10)), TOOL_SHA, record["approval"], sha(declaration),
+    scope = [SCHEMA, sha(read(Path(__file__), 128 << 10)), identity, record["approval"], sha(declaration),
              args.channel_dir, os.geteuid()]
     pin = sha(json.dumps(scope, separators=(",", ":")).encode())
     summary = dict(schema=SCHEMA, state="planned", digest=pin, bindings=len(peer["bindings"]), checks=len(demands))
@@ -244,8 +253,13 @@ def grants(cap, endpoint, demands, active):
 def execute(args):
     summary, plan, endpoint, demands, flags = review(args)
     if args.action == "probe":
-        cmd = [TOOL, "attach", *flags, "--channel-dir", args.channel_dir, "--guest", args.guest,
-               "--approved", summary["controllerDigest"], "--timeout", "3m"]
+        if args.image:
+            cmd = runpy.run_path(str(HERE / "deploy.py"))["command"](
+                args.image, args.runtime, args.profile, args.endpoint, args.channel_dir, args.peer_mac,
+                summary["controllerDigest"], "3m", "mapsim-peer-" + secrets.token_hex(8))
+        else:
+            cmd = [TOOL, "attach", *flags, "--channel-dir", args.channel_dir, "--guest", args.guest,
+                   "--approved", summary["controllerDigest"], "--timeout", "3m"]
         with subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
             try:
                 session = Probe(proc, plan, summary["controllerDigest"])
@@ -287,9 +301,14 @@ def main():
             sub.add_argument("--" + option, required=True, action=Once)
         if action != "plan":
             sub.add_argument("--approved", required=True, action=Once)
+        sub.add_argument("--image", action=Once)
         if action == "probe":
-            sub.add_argument("--guest", required=True, action=Once)
+            source = sub.add_mutually_exclusive_group(required=True)
+            source.add_argument("--guest", action=Once)
+            source.add_argument("--runtime", action=Once)
     args = cli.parse_args()
+    if args.action == "probe" and bool(args.image) != bool(args.runtime):
+        cli.error("use --runtime with --image")
     try:
         result = execute(args)
     except (Rejected, OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError) as exc:

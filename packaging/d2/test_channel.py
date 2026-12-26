@@ -2,7 +2,7 @@
 # SPDX-AI-Model: GPT-6
 # SPDX-AI-Provider: OpenAI
 # SPDX-AI-Scope: Local single-peer transport and deployment checks on two independent synthetic Guests.
-# SPDX-AI-Date: 2026-12-25
+# SPDX-AI-Date: 2026-12-26
 
 """The default conformance peer stays local. Only pair.py can explicitly supply a separate partner."""
 import argparse
@@ -103,7 +103,7 @@ def verify_container(docker, name, image):
             and not hc["CapAdd"] and "ALL" in hc["CapDrop"] and hc["PidsLimit"] == 128
             and any(o.startswith("no-new-privileges") for o in hc["SecurityOpt"]), "container isolation")
     mounts = {m["Destination"]: m for m in obj["Mounts"] if m["Type"] == "bind"}
-    require(set(mounts) == {"/guest", "/profile.json", "/endpoint.json", "/channel"}
+    require(set(mounts) == {"/opt/mapsim/runtime", "/profile.json", "/endpoint.json", "/channel"}
             and all(not m["RW"] for m in mounts.values()), "mounts")
 
 
@@ -146,7 +146,8 @@ def test(tool, guest, assets, work, direction, image=None, deploy=None, partner=
         if image:
             name = "mapsim-peer-" + secrets.token_hex(10)
             docker = runpy.run_path(str(deploy))["DOCKER"]
-            cmd = [sys.executable, "-IB", deploy, "run", "--image", image, "--name", name, *args]
+            cmd = [sys.executable, "-IB", deploy, "run", "--image", image, "--name", name,
+                   "--runtime", guest / "runtime", *flags, "--channel-dir", channel, "--approved", pin]
         else:
             cmd = [tool, "attach", *args]
         with launch(cmd) as app:

@@ -2,7 +2,7 @@
 # SPDX-AI-Model: GPT-6
 # SPDX-AI-Provider: OpenAI
 # SPDX-AI-Scope: Fail closed on extra image files, local runtime leakage, incorrect provenance or missing license texts.
-# SPDX-AI-Date: 2026-12-25
+# SPDX-AI-Date: 2026-12-26
 
 """Use the builder's verified local module cache. Does not contact a registry."""
 import io
@@ -13,7 +13,7 @@ import sys
 import tempfile
 import tarfile
 
-from build import HERE, V, approved, layer_check, require, sha
+from build import HERE, V, approved, layer_check, require, sha, image_peer, peer_kit
 from test_guest import unpack_cpio
 
 
@@ -41,6 +41,7 @@ def check_image(directory, mode, raw):
     info = json.loads((directory / "image.json").read_bytes())
     tag = "mapsim:" + V["imageVersion"] + "-" + mode
     require(info["image"] == tag, "tag")
+    entry = "mapsim-peer" if mode == "sigtran" else "control"
     path = directory / (tag.replace(":", "-") + ".tar")
     require(sha(path.read_bytes()) == info["archiveSha256"], "archive")
     meta = (directory / "assets.json").read_bytes()
@@ -52,7 +53,7 @@ def check_image(directory, mode, raw):
                 and config["architecture"] == "amd64", "unexpected platform or layers")
         c = config["config"]
         require(not c.get("ExposedPorts") and not c.get("Volumes") and c["User"] == "65532:65532"
-                and c["Entrypoint"] == ["/opt/mapsim/control"]
+                and c["Entrypoint"] == ["/opt/mapsim/" + entry] and c["Cmd"] == ["serve"]
                 and c["Labels"]["io.mapsim.assets.sha256"] == info["assets"], "OCI configuration")
         layer, = row["Layers"]
         with tarfile.open(fileobj=tar.extractfile(layer), mode="r|*") as fs:
@@ -66,7 +67,12 @@ def check_image(directory, mode, raw):
         allowed.update(["mapsim", "hlr-rules.json", "sri-sm.json"])
         require(contents["mapsim"] == raw["bin/mapsim"], "Memory executable")
     else:
-        allowed.update(["ubuntu.json", "core.cpio", "core.json", "runtime-kit.tar"])
+        allowed.update(["ubuntu.json", "core.cpio", "core.json", "runtime-kit.tar", "mapsim-peer", "peer-kit.tar"])
+        require(contents["mapsim-peer"] == image_peer(contents["control"])
+                and info["peer"] == sha(contents["mapsim-peer"]) == c["Labels"]["io.mapsim.peer.sha256"]
+                and c["Labels"]["io.mapsim.peer.contract"] == "mapsim.peer.v1", "image controller")
+        require(contents["peer-kit.tar"] == peer_kit(raw) == (directory / "peer-kit.tar").read_bytes()
+                and info["peerKit"] == sha(contents["peer-kit.tar"]), "controller kit")
         core = unpack_cpio(contents["core.cpio"])
         require(set(core) == {"dev", "proc", "sys", "tmp", "bin", "dev/console", "manifest", "mapsim-guest",
                               "init", "pair.json", "sigtran-hlr.json", "sigtran-gmsc.json", "hlr-rules.json",
@@ -84,9 +90,13 @@ def check_image(directory, mode, raw):
     with tempfile.TemporaryDirectory() as tmp:
         executable = Path(tmp) / "program"
         binaries = [contents["control"], contents["mapsim"]] if mode == "memory" else [
-            contents["control"], core["init"], core["mapsim-guest"]]
+            contents["control"], contents["mapsim-peer"], core["init"], core["mapsim-guest"]]
         inventory = json.loads(contents["sbom.cdx.json"])
         versions = {x["name"]: x["version"] for x in inventory["components"]}
+        if mode == "sigtran":
+            require(versions.get("mapsim-sigtran-peer") == V["imageVersion"], "peer SBOM")
+        else:
+            require("mapsim-sigtran-peer" not in versions, "unexpected peer")
         for binary in binaries:
             executable.write_bytes(binary)
             lines = sp.check_output(["go", "version", "-m", executable], text=True).splitlines()

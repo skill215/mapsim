@@ -2,7 +2,7 @@
 // SPDX-AI-Model: GPT-6
 // SPDX-AI-Provider: OpenAI
 // SPDX-AI-Scope: Non-root TCG supervisor with local instance locks, serial evidence and bounded cleanup.
-// SPDX-AI-Date: 2026-12-25
+// SPDX-AI-Date: 2026-12-26
 
 //go:build linux && amd64 && d1sigtran
 
@@ -382,6 +382,9 @@ func main() {
 	switch action {
 	case "--version":
 		fmt.Println(version)
+	case "peer-kit":
+		_, e := os.Stdout.Write(read(file("peer-kit.tar")))
+		must(e)
 	case "runtime-kit":
 		_, e := os.Stdout.Write(read(file("runtime-kit.tar")))
 		must(e)

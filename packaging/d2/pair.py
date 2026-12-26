@@ -2,7 +2,7 @@
 # SPDX-AI-Model: GPT-6
 # SPDX-AI-Provider: OpenAI
 # SPDX-AI-Scope: Explicit single-peer deployment and isolated cross-host qualification.
-# SPDX-AI-Date: 2026-12-25
+# SPDX-AI-Date: 2026-12-26
 
 """Private single-peer qualification. Select local or SSH explicitly, with no automatic fallback."""
 import argparse
@@ -290,7 +290,7 @@ def run(args):
     remote = runpy.run_path(str(HERE / "guest_pair.py"))
     remote["runtime_check"](guest)
     if args.image:
-        deploy["image_id"](args.image, sha(approved("mapsim-peer")))
+        deploy["image_id"](args.image)
     if args.check:
         if args.peer_root:
             nonce = secrets.token_hex(32)

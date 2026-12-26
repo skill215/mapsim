@@ -62,7 +62,7 @@ jobs:
       - name: Fuzz offline SRI-SM decoding
         run: go test -mod=readonly ./internal/codec -run='^$' -fuzz=FuzzSRISM -fuzztime=100000x -parallel=2
         timeout-minutes: 10
-      - name: Rebuild and verify the offline peer controller
+      - name: Rebuild the internal SIGTRAN qualification harness
         run: python3 -IB packaging/d2/test_preview.py
       - name: Validate standalone distribution
         run: |

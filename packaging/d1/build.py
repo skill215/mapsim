@@ -2,7 +2,7 @@
 # SPDX-AI-Model: GPT-6
 # SPDX-AI-Provider: OpenAI
 # SPDX-AI-Scope: Build offline scratch images from a pinned archive and an explicit in-memory file set.
-# SPDX-AI-Date: 2026-12-25
+# SPDX-AI-Date: 2026-12-26
 
 """Linux amd64. No daemon network, workspace context, implicit glob or base pull."""
 import argparse
@@ -105,6 +105,42 @@ def sbom(m, extra):
     return encode(dict(bomFormat="CycloneDX", specVersion="1.5", version=1, components=components))
 
 
+def peer_kit(raw):
+    # Only these reviewed host helpers and generated synthetic inputs enter the kit.
+    sources = HERE.parent / "d2"
+    pins = {
+        "cases.py": "b7f5878ee6e8952ecc2ea39351dd420f0da6c3bd34642d9934b131ce95af103d",
+        "deploy.py": "7acb9de3cbc2a87e1f7a83363b8dafc65313fa9c3f1542d9d80dc12947e2cdff",
+        "external.py": "15d347c150b8b7c3348f16b74b8e8fee546b31cc1f8fe351fbf41aa724dd20f1",
+    }
+    kit = {n: raw[n] for n in ("LICENSE", "AI_DISCLOSURE.md")}
+    for name, digest in pins.items():
+        path = sources / name
+        require(path.resolve() == path and path.is_file(), "unexpected helper location")
+        data = path.read_bytes()
+        require(sha(data) == digest, "unapproved peer helper")
+        if name != "cases.py":
+            kit[name] = data
+    import runpy
+    cases = runpy.run_path(str(sources / "cases.py"))
+    example = runpy.run_path(str(sources / "test_external.py"))["example"]
+    for direction in ("outbound", "inbound"):
+        for key, data in example(cases, direction).items():
+            kit["examples/" + direction + "/" + key] = data
+    require(sha(archive(kit, set())) == "d47db1881edec59943ead4958cb3de7326978ccc5fbc50d7aae03b00330d6a07", "unapproved kit contents")
+    kit["SHA256SUMS"] = "".join(f"{sha(v)}  {k}\n" for k, v in sorted(kit.items())).encode()
+    return archive(kit, set())
+
+
+def image_peer(supervisor):
+    with tempfile.TemporaryDirectory() as tmp:
+        target = Path(tmp) / "mapsim-peer"
+        flags = "-s -w -buildid= -X main.imageSupervisor=" + sha(supervisor)
+        sp.run(["go", "build", "-mod=readonly", "-trimpath", "-buildvcs=false", "-ldflags", flags,
+                "-o", target, "./packaging/d2"], cwd=HERE.parents[1], env=ENV, check=True)
+        return target.read_bytes()
+
+
 def layer_check(path, files):
     with tarfile.open(path) as t:
         manifest, = json.load(t.extractfile("manifest.json"))
@@ -131,7 +167,9 @@ def image(out, mode, files, executable, identity):
     tag = "mapsim:" + version
     args = {"VERSION": version, "MODE": mode, "REVISION": V["revision"],
             "MANIFEST": V["releaseManifest"], "ASSETS": sha(files["assets.json"]), "SOURCE_DATE_EPOCH": "0"}
-    cmd = ["docker", "build", "--network=none", "--pull=false", "--platform=linux/amd64",
+    if mode == "sigtran":
+        args["PEER_SHA"] = sha(files["mapsim-peer"])
+    cmd = ["docker", "build", "--target", mode, "--network=none", "--pull=false", "--platform=linux/amd64",
            "--provenance=false", "--load", "--iidfile", str(out / "id.tmp")]
     for k, v in args.items():
         cmd.extend(["--build-arg", k + "=" + v])
@@ -149,6 +187,8 @@ def image(out, mode, files, executable, identity):
     record = dict(identity, imageId=inspect["Id"], imageBytes=inspect["Size"], image=tag,
                   archiveSha256=sha(path.read_bytes()), assets=sha(files["assets.json"]),
                   context=sha(payload), controller=sha(files["control"]))
+    if mode == "sigtran":
+        record.update(peer=sha(files["mapsim-peer"]), peerKit=sha(files["peer-kit.tar"]))
     (out / "image.json").write_bytes(encode(record))
     print(tag, record["imageId"], record["imageBytes"])
 
@@ -178,6 +218,10 @@ def build(root, out, mode):
             require(p.is_file() and not p.is_symlink(), "invalid runtime tool")
             kit[name] = p.read_bytes()
         files["runtime-kit.tar"] = archive(kit, set())
+        files["peer-kit.tar"] = peer_kit(raw)
+        identity.update(peerContract="mapsim.peer.v1", channelContract="mapsim.channel.v1",
+                        externalContract="mapsim.external.v1", peerKit=sha(files["peer-kit.tar"]))
+        extra.append(dict(type="application", name="mapsim-sigtran-peer", version=V["imageVersion"]))
         names = ["common", "manager"]
         identity["variant"] = "pinned-runtime"
     files["sbom.cdx.json"] = sbom(m, extra)
@@ -192,6 +236,11 @@ def build(root, out, mode):
     if mode == "sigtran":
         path = out / ("mapsim-guest-" + V["guestVersion"] + "-linux-amd64.tar.gz")
         path.write_bytes(gzip.compress(archive(files, execs), compresslevel=6, mtime=0))
+        # The entrypoint pins the sealed supervisor. The supervisor independently
+        # verifies the Guest and runtime. Keep the entrypoint outside the Guest tar.
+        files["mapsim-peer"] = image_peer(files["control"])
+        execs.add("mapsim-peer")
+        (out / "peer-kit.tar").write_bytes(files["peer-kit.tar"])
     image(out, mode, files, execs, identity)
     (out / "SHA256SUMS").write_text("".join(sha(p.read_bytes()) + "  " + p.name + "\n"
                                             for p in sorted(out.iterdir())))

@@ -22,35 +22,11 @@ TA ── JSON lines ── mapsim-peer ── serial ── Guest A / mapsim v0
 
 The provider owns a point-to-point Ethernet circuit, physical or virtual isolation and any protection required beyond the local machine. It must restrict access independently to the same tuple. The operator, provider and controller share a trust boundary. A digest detects input changes and a MAC identifies an expected address. Neither authenticates a remote party. Keep operational files and business logic outside the package.
 
-## 1 · 离线安装 / Offline setup
+## 1 · 集成部署 / Integrated deployment
 
-Use the D1 standalone Guest 1.0.0 with its approved runtime, an ordinary Linux user and a local Docker daemon for the optional container path. Check the delivered external checksums against a trusted copy before extraction. Use a fresh directory for each installation. Reserve 1 GiB of Guest RAM plus overhead per peer. The container controller uses 2 CPUs, a 2 GiB memory limit and 128 PIDs. Python 3.11+ is used by the optional launcher and qualification scripts.
+Use the pinned `skill215/mapsim:0.1.0-r2-sigtran` image. The controller is built into this image. Use `peer-kit` to export the local automation helpers and examples. The public image excludes the local kernel, QEMU, real network configuration and credentials. See [deployment instructions](release.md).
 
-```sh
-set -eu
-sha256sum -c SHA256SUMS
-mkdir -m 700 controller
-tar -xzf mapsim-d2.8-qualification-linux-amd64.tar.gz -C controller
-cd controller
-sha256sum -c SHA256SUMS
-"$GUEST/control" preflight
-```
-
-`GUEST` is the absolute path to a dedicated verified D1 installation containing `control`, `core.cpio` and `runtime/`. Protect the installation from concurrent modification. The adapter archive and image do not include the D1 installation, kernel, QEMU, real network configuration or credentials. The optional second-Guest overlays are confined to the qualification archive.
-
-用以下任一方式准备镜像。核对外部清单中的镜像 ID 和程序摘要。脚本只接受本地完整 ID，不接受浮动标签。使用 Docker 的当前用户必须已具备本地 Docker 使用权限。部署时不得向容器挂载 Docker 套接字。
-
-```sh
-# Offline import. Use the ID from the verified delivery record.
-docker --host=unix:///var/run/docker.sock image load --input ../mapsim-peer-d2.4-linux-amd64.tar
-docker --host=unix:///var/run/docker.sock image inspect "$IMAGE" --format '{{.Id}}'
-
-# Or build a local untagged image from the verified extracted archive.
-IMAGE=$(python3 -IB deploy.py image)
-docker --host=unix:///var/run/docker.sock image save --output ../peer-export.tar "$IMAGE"
-```
-
-The launcher passes a five-entry tar stream containing the Dockerfile, static executable, license files and disclosure. It uses `FROM scratch` and disables build networking. The source tree, test overlays, site directories and untracked files never become the build context. Do not use the repository as the context. The image defaults to UID/GID 65532. The launcher sets the ordinary caller's numerical UID and GID so the private socket and Guest are accessible. It binds only the dedicated Guest directory, private channel directory and two regular JSON files, all read-only, with recursive bind disabled. Docker must support that mount option. The writable temporary area is a bounded tmpfs. No external Docker context is used.
+The Python launcher uses an already installed image selected by full local ID. It passes only a read-only runtime at `/opt/mapsim/runtime`, a dedicated channel directory and two regular JSON files. Only the profile and endpoint are mounted for `peer plan`. It never mounts a Docker socket. Native tests below use the internal qualification archive and a pinned reference Guest.
 
 ## 2 · 对端通道合同 / Provider contract
 
@@ -63,7 +39,7 @@ The launcher passes a five-entry tar stream containing the Dockerfile, static ex
 | Data | One private IPv4 pair. Guest listens on 2905 or 8411, opposite endpoint uses 2905. SCTP only. No default route, VLAN, IP options, fragments, IPv6 or translation. Require complete IPv4 checksums and a maximum IP packet size of 1500. Optional Ethernet minimum-length padding must be zero. SCTP and MAP checks remain in the Guest. |
 | Provider loss | EOF, stalled partial frames, invalid lengths or denied frames stop forwarding in both directions. The adapter never dials again in this session. The provider owns the socket and removes it after shutdown. |
 
-调用方在独立的专用目录内创建监听端，先保持对端静默。控制程序校验文件类型、属主、权限及套接字身份。启动后由调用方显式打开，单个会话只允许连接一次。不要把普通 TCP、SCTP 套接字或未经隔离的共享网络直接当作该通道。完整的本地提供方与独立 Guest 对接示例见 完整验收包中的 `test_channel.py`，其中已连接的描述符交给第二台 QEMU 的 `socket` 网络后端。
+调用方在独立的专用目录内创建监听端，先保持对端静默。控制程序校验文件类型、属主、权限及套接字身份。启动后由调用方显式打开，单个会话只允许连接一次。不要把普通 TCP、SCTP 套接字或未经隔离的共享网络直接当作该通道。完整的本地提供方与独立 Guest 对接示例见完整验收包中的 `test_channel.py`，其中已连接的描述符交给第二台 QEMU 的 `socket` 网络后端。
 
 ## 3 · 审批与启动 / Review and start
 
@@ -78,7 +54,7 @@ Use non-sensitive synthetic inputs. Set `PROFILE`, `ENDPOINT`, `PEER_MAC` and `C
 
 # Equivalent container foreground controller. Start one controller per circuit.
 python3 -IB deploy.py run --image "$IMAGE" --name mapsim-peer-check \
-  --guest "$GUEST" --profile "$PROFILE" --endpoint "$ENDPOINT" \
+  --runtime "$RUNTIME" --profile "$PROFILE" --endpoint "$ENDPOINT" \
   --peer-mac "$PEER_MAC" --channel-dir "$CHANNEL_DIR" --approved "$APPROVED" --timeout 5m
 ```
 
@@ -102,7 +78,7 @@ The controller exchanges UTF-8 JSON lines over stdin/stdout. No control TCP port
 
 ## 4 · 自动验收与升级 / Qualification and maintenance
 
-From a source checkout, build the preview with `python3 -IB packaging/d2/preview.py --qualification-guest "$GUEST" mapsim-d2.8-qualification-linux-amd64.tar.gz`. Run the following in its independently verified extracted directory. Each command uses its own private temporary provider. Both ends stay local. Each command must finish successfully with an adapter record for policy rejection, duplex SRI-SM, inbound and outbound. `lost` at the end is expected because the test provider closes first. `--only` is diagnostic only.
+From a source checkout, build the preview with `python3 -IB packaging/d2/preview.py --qualification-guest "$GUEST" mapsim-d2.9-qualification-linux-amd64.tar.gz`. Run the following in its independently verified extracted directory. Each command uses its own private temporary provider. Both ends stay local. Each command must finish successfully with an adapter record for policy rejection, duplex SRI-SM, inbound and outbound. `lost` at the end is expected because the test provider closes first. `--only` is diagnostic only.
 
 ```sh
 python3 -IB test_channel.py ./mapsim-peer "$GUEST" .

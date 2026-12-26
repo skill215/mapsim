@@ -29,10 +29,10 @@ through a single operation ID and a cursor-based event stream.
 | --- | --- |
 | Try a routing query | [Local Memory walkthrough](#1--ask-the-hlr-for-a-route) |
 | Automate a repeatable scenario | [Discovery, role checks and recovery](docs/rest-api.md#offline-ta-contract) |
-| Review an isolated single-peer connection | [Source preview](packaging/d2/README.md) · [Peer declarations](packaging/d2/external.md) · [Version plan](packaging/d2/release.md) |
+| Review an isolated single-peer connection | [Integrated SIGTRAN controller](packaging/d1/integrated.md) · [Peer declarations](packaging/d2/external.md) |
 | Test a signaling peer | [Isolated Linux guest](docs/sigtran-lab.md) · [IPSP bindings](docs/ipsp.md) |
 
-[Docker Hub](https://hub.docker.com/r/skill215/mapsim/tags) · Linux amd64 · `0.1.0-r1-memory` and `0.1.0-r1-sigtran`. The SIGTRAN image exports a runtime preparation kit and boots a dedicated kernel using a verified read-only runtime. See [installation and checksums](packaging/d1/README.md).
+[Docker Hub](https://hub.docker.com/r/skill215/mapsim/tags) · Linux amd64 · `0.1.0-r2-memory` and `0.1.0-r2-sigtran`. The SIGTRAN image exports a runtime preparation kit and boots a dedicated kernel using a verified read-only runtime. See [installation and checksums](packaging/d1/README.md).
 
 ## Install
 

@@ -2,7 +2,7 @@
 # SPDX-AI-Model: GPT-6
 # SPDX-AI-Provider: OpenAI
 # SPDX-AI-Scope: Create an offline kit from named, locked outputs, without copying the working tree.
-# SPDX-AI-Date: 2026-12-25
+# SPDX-AI-Date: 2026-12-26
 
 """Run from a reviewed source tree after both reproducibility comparisons."""
 import gzip
@@ -23,8 +23,12 @@ def assemble(release, outputs, dest, runtime=None):
         files[name] = src.read_bytes()
 
     for name in ["run.py", "guest.py", "fetch.py", "runtime.py", "USAGE.txt", "ubuntu.json", "versions.json", "images.lock.json",
-                 "README.md", "README.zh-CN.md", "supply-chain.md", "acceptance.md"]:
-        include(HERE / name, name)
+                 "README.md", "README.zh-CN.md", "supply-chain.md", "acceptance.md", "acceptance-r2.md",
+                 "integrated.md", "images.r1.lock.json", "channel.md", "external.md"]:
+        source = HERE.parent / "d2" if name in ("channel.md", "external.md") else HERE
+        include(source / name, name)
+    files["integrated.md"] = files["integrated.md"].replace(b"](../d2/", b"](")
+    files["release.md"] = files["integrated.md"]
     for name in ["LICENSE", "AI_DISCLOSURE.md"]:
         files[name] = raw[name]
     for name, key in ((PREFIX + ".tar.gz", "archive"), (PREFIX + ".manifest.json", "releaseManifest"),

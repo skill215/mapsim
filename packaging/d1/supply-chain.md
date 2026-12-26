@@ -3,7 +3,7 @@ SPDX-AI-Disclosure: ai-generated
 SPDX-AI-Model: GPT-6
 SPDX-AI-Provider: OpenAI
 SPDX-AI-Scope: Offline architecture, reproduce procedure, dependencies, licensing and release gates.
-SPDX-AI-Date: 2026-12-25
+SPDX-AI-Date: 2026-12-26
 -->
 
 # Offline supply chain · 离线构建与发布边界
@@ -27,6 +27,8 @@ flowchart TD
 ```
 
 The public images use a scratch base. Ubuntu runtime binaries are excluded. Each public SIGTRAN image supplies its own preparation scripts through the runtime-kit action. The program build tags are `mapkit_sctp` and `mapkit_sctp,mapsim_guest_lab`. Only the first binary is in Memory, with a fixed loopback command line. The second is inside the Guest cpio, never the container entry point. The full signed-off file inventory belongs to the unmodified release. Each reduced asset set has a separate manifest. The controller embeds its digest. The enclosing image or tar digest covers the controller. Verify from the outside in. The separate verification image uses the complete archive.
+
+The SIGTRAN entrypoint embeds the supervisor digest and forwards the original lifecycle commands. The immutable image digest and OCI label identify the additional peer binary. The supervisor manifest includes a separately checked tar of automation helpers and fixed synthetic examples. Neither QEMU binaries nor site files enter the public image. The peer entrypoint and two helper scripts share the SIGTRAN image revision. See [integrated operation](integrated.md).
 
 ## Build locally from the repository
 
@@ -52,14 +54,15 @@ python3 -B "$P/test_memory.py" "$R" "$O/memory"
 python3 -B "$P/test_upgrade.py" "$R" "$O/memory"
 python3 -B "$P/measure.py" "$R" "$O/memory"
 python3 -B "$P/audit.py" "$R" "$O"
+python3 -B "$P/test_integrated.py" "$O"
 python3 -B "$P/fetch.py" "$O/debs"
 python3 -B "$P/runtime.py" "$O/debs" "$O/runtime"
 python3 -B "$P/test_guest.py" "$R" "$O/guest" --runtime "$O/runtime"
 python3 -B "$P/test_guest_upgrade.py" "$R" "$O/guest" "$O/runtime"
 mkdir -p "$O/standalone"
-tar xzf "$O/guest/mapsim-guest-1.0.0-linux-amd64.tar.gz" -C "$O/standalone"
+tar xzf "$O/guest/mapsim-guest-1.0.1-linux-amd64.tar.gz" -C "$O/standalone"
 cp -a "$O/runtime" "$O/standalone/"
-python3 -B "$P/test_faults.py" "$O/standalone" mapsim:0.1.0-r1-sigtran
+python3 -B "$P/test_faults.py" "$O/standalone" mapsim:0.1.0-r2-sigtran
 python3 -B "$P/bundle.py" "$R" "$O" "$O/offline-local.tar" "$O/runtime"
 ```
 
@@ -104,7 +107,7 @@ Use no host SCTP sockets, shared kernel modules, tap adapters or host network. T
 
 ### Registry
 
-[Docker Hub](https://hub.docker.com/r/skill215/mapsim/tags) is the primary channel. The two fixed tags `0.1.0-r1-memory` and `0.1.0-r1-sigtran` were uploaded after the gates passed. Anonymous Docker CLI pulls with an empty client configuration and unauthenticated Hub tag queries confirmed the manifest digests. Repeated Memory, one-VM and two-VM runs used the registry digests. No latest tag, source repository push or automatic promotion.
+[Docker Hub](https://hub.docker.com/r/skill215/mapsim/tags) is the primary channel. The two fixed tags `0.1.0-r2-memory` and `0.1.0-r2-sigtran` were uploaded after the gates passed. Docker CLI pulls using an empty client configuration and remote manifest inspection confirmed the manifest digests. The daemon reused the verified local layers. Repeated Memory, one-VM and two-VM runs used the registry digests. No latest tag, source repository push or automatic promotion.
 
 [GitHub Container Registry documentation](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry) supports a second destination under `ghcr.io/<owner>/mapsim`. Link the source label and package to the right repository. For a future separately approved manual workflow, use repository-scoped GITHUB_TOKEN with contents read and packages write only in the protected publish job. Verify visibility explicitly. Record the registry manifest digest, pull by digest into a clean local store and repeat the offline smoke before promotion. No upload or tag workflow is enabled here.
 

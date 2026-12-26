@@ -8,11 +8,11 @@ SPDX-AI-Date: 2026-12-26
 
 # D2.7 · 外部单对端接入 / External single-peer admission
 
-**Local preview · Linux amd64 · Python 3.11+ · mapsim v0.1.0 · mapkit v0.4.0 · mapsim.ta.v1**
+**SIGTRAN 0.1.0-r2 · Linux amd64 · Python 3.11+ · mapsim v0.1.0 · mapkit v0.4.0 · mapsim.ta.v1**
 
-在原生控制器目录运行 `external.py`。`plan` 和 `verify` 只核对声明，不需要已存在的线路。`probe` 使用正式 Guest、建立一次关联并验证本地能力，结束时回收本次控制器和 Guest。它会产生真实的建链流量。必须由线路方先隔离业务，保持对端的 MAP 流量静默。此工具不主动提交 MAP 操作，不改规则，不能阻止对端主动发起操作。
+用户请优先按[双镜像指南](release.md)导出 `peer-kit` 并使用 `--image` 和 `--runtime`。下文原生方式仅用于本地回归。在原生控制器目录运行 `external.py`。`plan` 和 `verify` 只核对声明，不需要已存在的线路。`probe` 使用正式 Guest、建立一次关联并验证本地能力，结束时回收本次控制器和 Guest。它会产生真实的建链流量。必须由线路方先隔离业务，保持对端的 MAP 流量静默。此工具不主动提交 MAP 操作，不改规则，不能阻止对端主动发起操作。
 
-Use the native controller bundle. The offline steps do not open a channel. A probe emits ARP, SCTP and M3UA control traffic. Arrange a dedicated, authenticated test circuit with a **quiet** peer before running it. An unsolicited invoke could still reach the Guest. A changed event cursor during the check fails the probe. The reported frame counts do not prove that the wire carried no application traffic. Validation here used isolated synthetic peers only.
+For deployed use, pass the same full image ID to plan, verify and probe. The image ID and launcher digest participate in approval. The examples below use the native test harness. The offline steps do not open a channel. A probe emits ARP, SCTP and M3UA control traffic. Arrange a dedicated, authenticated test circuit with a **quiet** peer before running it. An unsolicited invoke could still reach the Guest. A changed event cursor during the check fails the probe. The reported frame counts do not prove that the wire carried no application traffic. Validation here used isolated synthetic peers only.
 
 | mapsim 提供 / Provided here | 调用方负责 / Caller responsibility |
 | --- | --- |

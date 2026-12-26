@@ -4,7 +4,7 @@
 # SPDX-AI-Scope: Create a deterministic local preview from explicitly listed public files only.
 # SPDX-AI-Date: 2026-12-26
 
-"""Build the Linux amd64 preview. No runtime, private inputs or site adapter."""
+"""Build an internal Linux amd64 test fixture. No runtime, private inputs or site adapter."""
 import argparse
 import gzip
 import hashlib
@@ -20,8 +20,8 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 GO = "go1.27.5"
-STAGE = "D2.8"
-PEER_VERSION = "0.1.0-dev.d2.8"
+STAGE = "D2.9"
+IMAGE_VERSION = "0.1.0-r2"
 APPROVAL = "77d21699bdd71445664bd4e5a8c0a7467b7116e48dfeef0d405602c0c8e40a1d"
 
 
@@ -170,9 +170,10 @@ def bundle(tmp, guest, compat=False, peer_only=False):
         "LICENSE", "AI_DISCLOSURE.md", "examples/hlr-rules.json",
         "examples/gmsc-sri.json", "examples/ipsp-hlr-cs.json")}
     files["licenses/go/LICENSE"] = (Path(info["GOROOT"]) / "LICENSE").read_bytes()
-    for name in ("README.md", "test_peer.py", "Dockerfile", "deploy.py", "channel.md", "external.py",
-                 "external.md", "test_external.py", "pair.md", "full-guest.md", "release.md"):
+    for name in ("README.md", "test_peer.py", "deploy.py", "channel.md", "external.py",
+                 "external.md", "test_external.py", "pair.md", "full-guest.md"):
         files[name] = asset(HERE / name)
+    files["release.md"] = asset(HERE.parent / "d1" / "integrated.md").replace(b"](../d2/", b"](")
     endpoint = json.loads(files["examples/ipsp-hlr-cs.json"])
     endpoint.update(local="10.97.0.1:2905", remote="10.97.0.2:2905")
     ep, profile = tmp / "endpoint.json", tmp / "profile.json"
@@ -197,8 +198,8 @@ def bundle(tmp, guest, compat=False, peer_only=False):
         extra["external"] = dict(schema=adapter["SCHEMA"], digest=sha(files["external.py"]),
                                  procedures=sorted(adapter["PROCEDURES"]))
     files["manifest.json"] = encode(dict(
-        stage=STAGE, peerVersion=PEER_VERSION, role="qualification" if guest else "controller",
-        contract=plan["plan"]["contract"], status="local-preview", platform="linux-amd64", go=GO, guest="1.0.0", mapsim="v0.1.0",
+        stage=STAGE, imageVersion=IMAGE_VERSION, role="qualification" if guest else "controller",
+        contract=plan["plan"]["contract"], status="qualification-only", platform="linux-amd64", go=GO, guest="1.0.0", mapsim="v0.1.0",
         mapkit="v0.4.0", example=plan, toolDigest=sha(files["mapsim-peer"]), **extra))
     if peer_only:
         keep = {"guest-worker", "limits.so", "compat/limits.c", "duplex.cpio", "multi.cpio",

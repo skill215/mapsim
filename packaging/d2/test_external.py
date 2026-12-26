@@ -20,6 +20,8 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 MAC = "52:54:00:00:01:02"
+KIT = HERE
+IMAGE = None
 
 
 def require(condition, reason):
@@ -48,13 +50,15 @@ def example(cases, direction):
 
 
 def command(work, action="plan", approval=None, guest=None):
-    cmd = [sys.executable, "-IB", HERE / "external.py", action, "--profile", work / "profile.json",
+    cmd = [sys.executable, "-IB", KIT / "external.py", action, "--profile", work / "profile.json",
            "--endpoint", work / "endpoint.json", "--peer", work / "peer.json", "--peer-mac", MAC,
            "--channel-dir", work / "line"]
     if approval is not None:
         cmd.extend(["--approved", approval])
+    if IMAGE:
+        cmd.extend(["--image", IMAGE])
     if guest:
-        cmd.extend(["--guest", guest])
+        cmd.extend(["--runtime", guest / "runtime"] if IMAGE else ["--guest", guest])
     return cmd
 
 
@@ -75,7 +79,7 @@ def output(code, raw, err, reason=None):
 
 
 def prepare(work, direction):
-    folder = HERE / "examples/external" / direction
+    folder = (KIT / "examples" if IMAGE else HERE / "examples/external") / direction
     for name in ("profile.json", "endpoint.json", "peer.json"):
         (work / name).write_bytes((folder / name).read_bytes())
     record = run(command(work))
@@ -210,7 +214,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("guest", type=Path, nargs="?")
     parser.add_argument("--offline", action="store_true", help="only declaration and approval tests")
+    parser.add_argument("--kit", type=Path, help="verified, extracted SIGTRAN peer-kit")
+    parser.add_argument("--image", help="full SIGTRAN image ID")
     args = parser.parse_args()
+    if bool(args.image) != bool(args.kit) or (args.image and args.offline):
+        parser.error("use --image and --kit together for Guest checks")
     if args.offline == bool(args.guest):
         parser.error("select --offline or supply the Guest directory")
     if args.guest and not (HERE / "test_channel.py").is_file():
@@ -219,6 +227,11 @@ if __name__ == "__main__":
         print(json.dumps(offline(Path(tmp))), flush=True)
     if args.offline:
         raise SystemExit(0)
+    if args.image:
+        KIT, IMAGE = args.kit.resolve(), args.image
+        for name in ("deploy.py", "external.py"):
+            require((KIT / name).read_bytes() == (HERE / name).read_bytes(), "kit helper mismatch")
+        require(not (KIT / "mapsim-peer").exists(), "native tool in image kit")
     for direction, case in (("outbound", "grant"), ("outbound", "eof"), ("outbound", "timeout"),
                             ("outbound", "ready"), ("inbound", "ready")):
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,4 +1,4 @@
-FROM scratch
+FROM scratch AS base
 ARG MODE
 ARG VERSION
 ARG REVISION
@@ -15,5 +15,13 @@ LABEL org.opencontainers.image.source="https://github.com/skill215/mapsim" \
 COPY payload/ /opt/mapsim/
 USER 65532:65532
 HEALTHCHECK --interval=5s --timeout=4s --start-period=45s --retries=3 CMD ["/opt/mapsim/control","health"]
+
+FROM base AS memory
 ENTRYPOINT ["/opt/mapsim/control"]
+CMD ["serve"]
+
+FROM base AS sigtran
+ARG PEER_SHA
+LABEL io.mapsim.peer.contract="mapsim.peer.v1" io.mapsim.peer.sha256="$PEER_SHA"
+ENTRYPOINT ["/opt/mapsim/mapsim-peer"]
 CMD ["serve"]

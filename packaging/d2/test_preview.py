@@ -17,7 +17,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 FILES = {
-    "AI_DISCLOSURE.md", "Dockerfile", "LICENSE", "README.md", "SHA256SUMS", "channel.md",
+    "AI_DISCLOSURE.md", "LICENSE", "README.md", "SHA256SUMS", "channel.md",
     "deploy.py", "external.md", "external.py", "full-guest.md", "licenses/go/LICENSE",
     "manifest.json", "mapsim-peer", "pair.md", "release.md", "test_external.py", "test_peer.py",
     "examples/endpoint.json", "examples/gmsc-sri.json", "examples/hlr-rules.json",
@@ -56,8 +56,8 @@ def verify(archive, home):
     require((home / "SHA256SUMS").read_text() == expected, "checksum mismatch")
     m = json.loads((home / "manifest.json").read_bytes())
     code = runpy.run_path(str(HERE / "external.py"))
-    require(m["role"] == "controller" and m["stage"] == "D2.8" and m["peerVersion"] == "0.1.0-dev.d2.8"
-            and m["status"] == "local-preview" and m["mapsim"] == "v0.1.0" and m["mapkit"] == "v0.4.0"
+    require(m["role"] == "controller" and m["stage"] == "D2.9" and m["imageVersion"] == "0.1.0-r2"
+            and m["status"] == "qualification-only" and m["mapsim"] == "v0.1.0" and m["mapkit"] == "v0.4.0"
             and m["guest"] == "1.0.0" and m["contract"] == "mapsim.ta.v1"
             and m["external"]["schema"] == "mapsim.external.v1"
             and m["external"]["procedures"] == sorted(code["PROCEDURES"])

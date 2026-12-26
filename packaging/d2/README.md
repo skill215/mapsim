@@ -2,20 +2,24 @@
 SPDX-AI-Disclosure: ai-generated
 SPDX-AI-Model: GPT-6
 SPDX-AI-Provider: OpenAI
-SPDX-AI-Scope: D2.8 release preparation, two-party admission, explicit peer and channel deployment and multi-procedure single-peer preview, operator boundary, isolated qualification and TA integration.
+SPDX-AI-Scope: D2.9 image integration, two-party admission, explicit peer and channel deployment and multi-procedure single-peer preview, operator boundary, isolated qualification and TA integration.
 SPDX-AI-Date: 2026-12-26
 -->
 
-# mapsim-peer D2.8 · 单对端接入预览 / Single-peer preview
+# SIGTRAN · 单对端接入与验收 / Single-peer integration
 
-**Local development only · Linux amd64 · mapsim v0.1.0 · mapkit v0.4.0 · Guest 1.0.0**
+**D2.9 · Linux amd64 · mapsim v0.1.0 · mapkit v0.4.0 · container revision 0.1.0-r2**
+
+面向使用者的交付仅有 Memory 与 SIGTRAN 两种镜像。`mapsim-peer` 已集成到 SIGTRAN。先读[使用与版本说明](release.md)。以下原生命令行及独立合成端仅用于维护者的本地回归，使用保留的 D1 Guest 1.0.0。
+
+The SIGTRAN image includes the controller. Native commands and preview archives below are internal fixtures for the original standalone Guest 1.0.0. They are never released separately.
 
 | 责任方 / Owner | 范围 / Responsibility |
 | --- | --- |
 | mapsim | 校验单对端计划，管理独立内核，开放受限的 `mapsim.ta.v1` 控制接口，提供协议操作、回执和事件。 / Plan validation, Guest lifecycle, guarded protocol operations, receipts and events. |
 | 调用方 / Caller | 保管环境参数，审批计划，为指定对端提供隔离链路，安排业务流程和清理。结合外部日志与收件证据做最终判定。 / Own site configuration, isolation, authorization, workflow, external evidence, verdict and restoration. |
 
-**[D2.8 · 版本与离线发行检查 / Versioning and offline packaging checks](release.md)**
+**[D2.9 · 双镜像使用说明 / Integrated image guide](release.md)**
 
 两个控制器包均可运行 `python3 -IB test_external.py --offline`。仅完整验收包包含多操作测试与对端程序。Both controller archives support the offline declaration suite. The qualification archive adds the test peers and multi-procedure suites.
 
@@ -25,11 +29,11 @@ SPDX-AI-Date: 2026-12-26
 
 **[D2.6 · 双主机完整 Guest 部署 / Full Guest on each host](full-guest.md)**
 
-The qualification package adds a static second-host worker and a separate in-flight disconnect case. A peer-only package is available for the second host. D2.6 支持远端无 Python 的完整对端，旧内核资源查询兼容组件须显式构建和选择。控制器与镜像继续使用 D2.4 基线。
+The qualification package adds a static second-host worker and a separate in-flight disconnect case. A peer-only package is available for the second host. D2.6 支持远端无 Python 的完整对端，旧内核资源查询兼容组件须显式构建和选择。控制器随 SIGTRAN 镜像升级。
 
 **[D2.5 · 单对端部署与跨主机验收 / Deploy and qualify one peer](pair.md)**
 
-D2.5 adds an explicit choice between a complete peer Guest and a split synthetic peer. Only the qualification archive includes the pair scripts, overlays and endpoint executables. The D2.4 controller and image remain compatible. 两种模式的网络验收范围不同，请先检查部署指南中的判定表。
+D2.5 adds an explicit choice between a complete peer Guest and a split synthetic peer. Only the qualification archive includes the pair scripts, overlays and endpoint executables. Use the integrated r2 image for Docker runs. 两种模式的网络验收范围不同，请先检查部署指南中的判定表。
 
 **[D2.4 · 外部单对端适配器与容器部署 / Channel and Docker deployment](channel.md)**
 
@@ -57,7 +61,7 @@ Expect four `passed` lines. One covers the exchange, three cover timeout, EOF an
 
 ```sh
 GOWORK=off GOPROXY=off go test -mod=readonly -race ./packaging/d2
-python3 -IB packaging/d2/preview.py mapsim-d2.8-controller-linux-amd64.tar.gz
+python3 -IB packaging/d2/preview.py mapsim-d2.9-controller-linux-amd64.tar.gz
 ```
 
 ## 原有匿名通道 / Inherited socketpair contract
@@ -122,7 +126,7 @@ Run this section with the optional qualification bundle. The standard preview om
 在源码根目录构建含验收工具的预览包。需要已核验的 D1 Guest 许可文件。交付清单列出测试程序用到的模块及摘要。通用控制程序本身不依赖测试对端。
 
 ```sh
-python3 -IB packaging/d2/preview.py --qualification-guest "$GUEST" mapsim-d2.8-local.tar.gz
+python3 -IB packaging/d2/preview.py --qualification-guest "$GUEST" mapsim-d2.9-local.tar.gz
 ```
 
 解压到空目录，在该目录运行以下命令。目标环境只需已核验的 D1 安装和 Python 标准库。基础自测应输出四个 `passed`，双向验收另输出两个。任一脚本非零退出、漏项或证据不足都不能算通过。

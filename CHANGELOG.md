@@ -8,13 +8,13 @@ SPDX-AI-Date: 2026-12-26
 
 # Changelog
 
-## Unreleased
+## Container packaging 0.1.0-r2 · 2026-12-26
 
-- Added a [single-peer controller preview](packaging/d2/README.md) for a dedicated
-  Guest and a caller-provided channel, with independent peer declarations,
-  per-binding preflight and synthetic multi-procedure qualification.
-- Added offline controller packaging checks and a [separate version plan](packaging/d2/release.md).
-  Existing stable archives and image tags remain unchanged.
+- Integrated single-peer operation into the [SIGTRAN image](packaging/d1/integrated.md).
+  Export `peer-kit` for independent peer declarations and per-binding admission checks.
+- Kept the two image roles and stable core v0.1.0. The pinned runtime can be reused.
+  The supervisor package is 1.0.1. Keep r1 for rollback.
+- Added repeatable offline checks for the local qualification harness.
 
 ## [v0.1.0](https://github.com/skill215/mapsim/releases/tag/v0.1.0) · 2026-12-25
 

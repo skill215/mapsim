@@ -2,7 +2,7 @@
 // SPDX-AI-Model: GPT-6
 // SPDX-AI-Provider: OpenAI
 // SPDX-AI-Scope: D2 Linux host adapter for one inherited or explicitly opened private QEMU Ethernet channel.
-// SPDX-AI-Date: 2026-12-25
+// SPDX-AI-Date: 2026-12-26
 
 //go:build linux && amd64
 
@@ -86,13 +86,38 @@ func overlay(init, ep, profile []byte) []byte {
 	pad(512)
 	return b.Bytes()
 }
+
+// Only the SIGTRAN image sets this at link time. It binds the in-image
+// supervisor. Native qualification still requires the original Guest pin.
+var imageSupervisor string
+
+func imageDispatch(args []string, dir string) []string {
+	if len(args) < 2 || args[1] != "peer" {
+		return nil
+	}
+	need(len(args) >= 3 && (args[2] == "plan" || args[2] == "attach"), "expected peer plan or peer attach")
+	out := append([]string{args[0]}, args[2:]...)
+	if args[2] == "attach" {
+		out = append(out, "--guest", dir)
+	}
+	return out
+}
+
 func preflight(dir string) {
 	path := filepath.Join(dir, "control")
-	need(digest(file(path, 8<<20)) == controllerID, "untrusted controller")
+	expected := controllerID
+	if imageSupervisor != "" {
+		expected = imageSupervisor
+	}
+	need(digest(file(path, 8<<20)) == expected, "untrusted controller")
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	c := exec.CommandContext(ctx, path, "preflight")
 	c.Env = []string{"GOMAXPROCS=2", "LANG=C"}
+	if supplied := os.Getenv("MAPSIM_RUNTIME_SHA256"); supplied != "" {
+		need(supplied == runtimeID, "wrong runtime approval")
+		c.Env = append(c.Env, "MAPSIM_RUNTIME_SHA256="+supplied)
+	}
 	b, e := c.Output()
 	var info record
 	need(e == nil && json.Unmarshal(b, &info) == nil && info["state"] == "verified" && info["runtimeManifest"] == runtimeID && info["buildId"] == executableID, "Guest runtime verification failed")
@@ -327,6 +352,18 @@ func main() {
 			os.Exit(1)
 		}
 	}()
+	if imageSupervisor != "" {
+		const dir = "/opt/mapsim"
+		const manager = dir + "/control"
+		need(os.Geteuid() != 0, "non-root required")
+		need(digest(file(manager, 8<<20)) == imageSupervisor, "wrong image supervisor")
+		args := imageDispatch(os.Args, dir)
+		if args == nil {
+			must(syscall.Exec(manager, append([]string{manager}, os.Args[1:]...), os.Environ()))
+			return
+		}
+		os.Args = args
+	}
 	need(len(os.Args) >= 2, "expected plan or attach")
 	action := os.Args[1]
 	fs := flag.NewFlagSet("mapsim-peer", flag.ContinueOnError)
@@ -348,6 +385,9 @@ func main() {
 		if !inline {
 			i++
 		}
+	}
+	if imageSupervisor != "" {
+		need(supplied["peer-mac"] && !supplied["peer-fd"], "image requires a private channel")
 	}
 	a.raw = file(*endpoint, 64<<10)
 	a.profile = file(*profile, 1<<20)

@@ -25,7 +25,7 @@ SPDX-AI-Date: 2026-12-26
 
 ## 1 · 准备 / Prepare
 
-Use the D2.8 **qualification** archive. From a reviewed source tree and verified D1 installation it can be made offline with `python3 -IB packaging/d2/preview.py --qualification-guest "$GUEST" mapsim-d2.8-qualification-linux-amd64.tar.gz`. Use independently verified external digests before extracting either archive. Do not upload the local D1 kit to registries. Use only a runtime approved for each machine. Use a new dedicated directory owned by an ordinary user.
+Use the local D2.9 **qualification** archive. From a reviewed source tree and verified D1 installation it can be made offline with `python3 -IB packaging/d2/preview.py --qualification-guest "$GUEST" mapsim-d2.9-qualification-linux-amd64.tar.gz`. Use independently verified external digests before extracting either archive. Do not upload the local D1 kit to registries. Use only a runtime approved for each machine. Use a new dedicated directory owned by an ordinary user.
 
 ```sh
 set -eu
@@ -44,7 +44,7 @@ python3 -IB pair.py --guest "$GUEST" --split --local --check
 python3 -IB pair.py --guest "$GUEST" --split --local
 ```
 
-A requires Python 3.11+, a working D1 Guest with QEMU TCG, about 1 GiB of Guest RAM plus overhead per kernel, and a local OpenSSH client for remote tests. Use `--image "$IMAGE"` to run the controller from the verified D2.4 image, following [offline import](channel.md). The provider and SSH client stay outside the container. Do not mount credentials or Docker sockets. The image does not contain the synthetic peers or runtime.
+A requires Python 3.11+, a working D1 Guest with QEMU TCG, about 1 GiB of Guest RAM plus overhead per kernel, and a local OpenSSH client for remote tests. Use `--image "$IMAGE"` to run the controller from the verified r2 SIGTRAN image, following [offline import](channel.md). The provider and SSH client stay outside the container. Do not mount credentials or Docker sockets. The image does not contain the synthetic peers or runtime.
 
 下列默认 Python 完整 Guest 模式需要在 B 的全新目录安装同一份 controller 和核验过的 guest。先在 B 运行 `guest/control preflight` 并验证实际可启动性。B 还需要 Python 3.11+ 和可用的 QEMU TCG。目录名只用英文字母、数字、点、横线或下划线。分离模式只要求 B 能以普通用户执行临时静态程序，具有 Linux amd64、可读的内核启动标识、现有 SSH、常用命令及可执行的临时目录。无需预装 Go、Python、Docker、QEMU 或启用宿主 SCTP。
 
